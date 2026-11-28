@@ -64,6 +64,11 @@ public class CoreManager
     /// <param name="preContext">Optional pre-socks context passed to <see cref="CoreStartPreService"/>.</param>
     public async Task LoadCore(CoreConfigContext? mainContext, CoreConfigContext? preContext)
     {
+        if (!Cfst.CfstDesktopRuntime.AllowsFormalProxy)
+        {
+            return;
+        }
+
         if (mainContext == null)
         {
             await UpdateFunc(false, ResUI.CheckServerSettings);

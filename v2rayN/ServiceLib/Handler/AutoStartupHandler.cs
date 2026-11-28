@@ -121,7 +121,8 @@ public static class AutoStartupHandler
 
     private static string GetAutoRunNameWindows()
     {
-        return $"{Global.AutoRunName}_{Utils.GetMd5(Utils.StartupPath())}";
+        var appName = Cfst.CfstDesktopRuntime.IsEnabled ? "CFSTProxyAutoRun" : Global.AutoRunName;
+        return $"{appName}_{Utils.GetMd5(Utils.StartupPath())}";
     }
 
     #endregion Windows

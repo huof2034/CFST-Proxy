@@ -668,6 +668,11 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     public async Task Reload()
     {
+        if (!Cfst.CfstDesktopRuntime.AllowsFormalProxy)
+        {
+            return;
+        }
+
         //If there are unfinished reload job, marked with next job.
         if (!await _reloadSemaphore.WaitAsync(0))
         {

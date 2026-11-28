@@ -924,18 +924,19 @@ public class Utils
     /// <returns></returns>
     public static string GetVersion(bool blFull = true)
     {
+        var appName = Cfst.CfstDesktopRuntime.IsEnabled ? Cfst.CfstDesktopRuntime.AppName : Global.AppName;
         try
         {
             return blFull
-                ? $"{Global.AppName} - V{GetVersionInfo()} - {RuntimeInformation.ProcessArchitecture}"
-                : $"{Global.AppName}/{GetVersionInfo()}";
+                ? $"{appName} - V{GetVersionInfo()} - {RuntimeInformation.ProcessArchitecture}"
+                : $"{appName}/{GetVersionInfo()}";
         }
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
         }
 
-        return Global.AppName;
+        return appName;
     }
 
     public static string GetVersionInfo()
@@ -1176,6 +1177,11 @@ public class Utils
 
     public static string StartupPath()
     {
+        if (Cfst.CfstDesktopRuntime.DataRoot is { } dataRoot)
+        {
+            return dataRoot;
+        }
+
         if (Environment.GetEnvironmentVariable(Global.LocalAppData) == "1")
         {
             return Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "v2rayN");
@@ -1233,7 +1239,7 @@ public class Utils
 
     public static string GetBinPath(string filename, string? coreType = null)
     {
-        var tempPath = Path.Combine(StartupPath(), "bin");
+        var tempPath = Cfst.CfstDesktopRuntime.IsEnabled ? GetBaseDirectory("bin") : Path.Combine(StartupPath(), "bin");
         if (!Directory.Exists(tempPath))
         {
             Directory.CreateDirectory(tempPath);

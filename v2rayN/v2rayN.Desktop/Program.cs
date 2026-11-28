@@ -1,3 +1,4 @@
+using ServiceLib.Cfst;
 using v2rayN.Desktop.Common;
 using v2rayN.Desktop.Manager;
 
@@ -27,7 +28,7 @@ internal class Program
     {
         if (Utils.IsWindows())
         {
-            var exePathKey = Utils.GetMd5(Utils.GetExePath());
+            var exePathKey = $"CFSTProxy-{Utils.GetMd5(Utils.GetExePath())}";
             var rebootas = (Args ?? []).Any(t => t == Global.RebootAs);
             ProgramStarted = new EventWaitHandle(false, EventResetMode.AutoReset, exePathKey, out var bCreatedNew);
             if (!rebootas && !bCreatedNew)
@@ -43,6 +44,11 @@ internal class Program
             {
                 return false;
             }
+        }
+
+        if (OperatingSystem.IsWindows())
+        {
+            CfstDesktopRuntime.Initialize();
         }
 
         if (!AppManager.Instance.InitApp())
