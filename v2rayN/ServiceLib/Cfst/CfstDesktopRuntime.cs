@@ -8,6 +8,7 @@ public static class CfstDesktopRuntime
 
     public static string? DataRoot { get; private set; }
     public static bool IsEnabled => DataRoot is not null;
+    public static CfstMigrationResult Migration { get; private set; } = new(CfstMigrationStatus.NotRun);
 
     // Desktop preview runs alongside the user's live v2rayN. Only the explicit
     // connection service will be allowed to authorize a formal proxy session.
@@ -21,5 +22,6 @@ public static class CfstDesktopRuntime
             throw new IOException("The CFST Proxy data directory cannot be a reparse point.");
 
         DataRoot = root;
+        Migration = CfstMigration.ImportFirstRun(root);
     }
 }
