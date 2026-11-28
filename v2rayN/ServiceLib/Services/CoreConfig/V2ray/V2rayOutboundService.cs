@@ -48,6 +48,10 @@ public partial class CoreConfigV2rayService
         return proxyOutboundList;
     }
 
+    internal static Outbounds4Ray BuildCfstOutbound(Config config, ProfileItem node, string tag) =>
+        new CoreConfigV2rayService(new CoreConfigContext { Node = node, AppConfig = config, RunCoreType = ECoreType.Xray })
+            .BuildProxyOutbound(tag);
+
     private Outbounds4Ray BuildProxyOutbound(string baseTagName = Global.ProxyTag)
     {
         var txtOutbound = EmbedUtils.GetEmbedText(Global.V2raySampleOutbound);

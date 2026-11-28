@@ -91,7 +91,7 @@ public partial class HomeViewModel : MyReactiveObject
         _openSettingsPage = openSettingsPage;
 
         RuntimeIsolationHint = CfstDesktopRuntime.IsEnabled
-            ? $"独立数据目录：{CfstDesktopRuntime.DataRoot}（开发预览期间拦截正式接管，宿主机原版代理保持在线）"
+            ? $"独立数据目录：{CfstDesktopRuntime.DataRoot}"
             : "标准运行时模式";
 
         var canConnectObs = this.WhenAnyValue(x => x.CanConnect, x => x.IsConnectingOrDisconnecting,
@@ -160,6 +160,7 @@ public partial class HomeViewModel : MyReactiveObject
             });
 
         this.WhenAnyValue(x => x.TunToggleChecked)
+            .Skip(1)
             .Where(_ => !_isSyncingSnapshot)
             .SubscribeAsync(async enabled =>
             {
@@ -168,7 +169,7 @@ public partial class HomeViewModel : MyReactiveObject
                     _isSyncingSnapshot = true;
                     TunToggleChecked = false;
                     _isSyncingSnapshot = false;
-                    SetActionFeedback("开启 TUN 模式需要管理员权限；本轮实测范围为系统代理，可在「代理设置」中提权重启。");
+                    SetActionFeedback("开启 TUN 模式需要管理员权限，可在「代理设置」中提权重启。");
                     return;
                 }
 
@@ -191,7 +192,7 @@ public partial class HomeViewModel : MyReactiveObject
     {
         var items = _mainVm.ProfilesViewModel.ProfileItems;
         List<ProxyProfileSummary> next;
-        if (_sessionService is PreviewProxySessionService || items.Count == 0)
+        if (_sessionService is PreviewProxySessionService)
         {
             next = PreviewProxySessionService.Profiles.ToList();
         }
@@ -335,7 +336,7 @@ public partial class HomeViewModel : MyReactiveObject
 
             SystemProxyDetailText = snapshot.IsSystemProxyExternal
                 ? "检测到宿主机系统代理正由外部进程（如原版 v2rayN）控制，本客户端不会覆盖该设置。"
-                : $"请求模式：{CfstLocalizer.FormatSysProxyMode(snapshot.RequestedSystemProxyMode)} · 本轮重点验收项";
+                : $"请求模式：{CfstLocalizer.FormatSysProxyMode(snapshot.RequestedSystemProxyMode)}";
 
             IsTunRequested = snapshot.IsTunRequested;
             IsTunActive = snapshot.IsTunActive;
@@ -348,8 +349,8 @@ public partial class HomeViewModel : MyReactiveObject
                     : "TUN 未开启";
 
             TunDetailText = Utils.IsWindows() && !Utils.IsAdministrator()
-                ? "保留原版 TUN 能力与入口；当前非管理员权限，本轮系统代理实测不开启 TUN。"
-                : "保留原版 TUN 入口；开启 TUN 后将阻塞 CFST 优选测速路径。";
+                ? "TUN 需以管理员身份启用。"
+                : "TUN 运行时会暂停优选测速。";
 
             IssueText = CfstLocalizer.Resolve(snapshot.Issue);
             HasIssue = !string.IsNullOrEmpty(IssueText);

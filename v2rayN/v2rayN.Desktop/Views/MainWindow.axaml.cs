@@ -1,4 +1,5 @@
 using Avalonia.Controls.Notifications;
+using ServiceLib.Cfst;
 using v2rayN.Desktop.Base;
 using v2rayN.Desktop.Common;
 using v2rayN.Desktop.Manager;
@@ -38,7 +39,15 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
 
             if (_shellViewModel is null)
             {
-                _shellViewModel = new CfstShellViewModel(ViewModel);
+                if (CfstDesktopRuntime.IsEnabled)
+                {
+                    var services = CfstDesktopRuntime.Attach(ViewModel);
+                    _shellViewModel = new CfstShellViewModel(ViewModel, services.Session, services.Optimization);
+                }
+                else
+                {
+                    _shellViewModel = new CfstShellViewModel(ViewModel);
+                }
                 ShellHost.DataContext = _shellViewModel;
                 ConfigurePreviewScenarioMenu(_shellViewModel);
             }

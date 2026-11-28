@@ -1,5 +1,7 @@
 #nullable enable
 
+using ServiceLib.ViewModels;
+
 namespace ServiceLib.Cfst;
 
 public static class CfstDesktopRuntime
@@ -9,10 +11,23 @@ public static class CfstDesktopRuntime
     public static string? DataRoot { get; private set; }
     public static bool IsEnabled => DataRoot is not null;
     public static CfstMigrationResult Migration { get; private set; } = new(CfstMigrationStatus.NotRun);
+    internal static CfstProxySessionService? Session { get; private set; }
+    internal static CfstOptimizationService? Optimization { get; private set; }
 
-    // Desktop preview runs alongside the user's live v2rayN. Only the explicit
-    // connection service will be allowed to authorize a formal proxy session.
-    internal static bool AllowsFormalProxy => !IsEnabled;
+    internal static bool AllowsFormalProxy => !IsEnabled || OperatingSystem.IsWindows() && Session?.AllowsFormalProxy == true;
+    internal static bool IsTunActive => OperatingSystem.IsWindows() && Session?.Snapshot.IsTunActive == true;
+    internal static string? ConnectedProfileId => OperatingSystem.IsWindows() ? Session?.Snapshot.ConnectedProfile?.Id : null;
+
+    public static (IProxySessionService Session, ICfOptimizationService Optimization) Attach(MainWindowViewModel viewModel)
+    {
+        if (!OperatingSystem.IsWindows() || !IsEnabled)
+        {
+            throw new InvalidOperationException("CFST Proxy must initialize before attaching Windows services.");
+        }
+        Session ??= new(viewModel);
+        Optimization ??= new();
+        return (Session, Optimization);
+    }
 
     public static void Initialize()
     {

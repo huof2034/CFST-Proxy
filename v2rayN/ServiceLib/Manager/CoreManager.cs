@@ -14,6 +14,9 @@ public class CoreManager
 
     private ProcessService? _processService;
     private ProcessService? _processPreService;
+    internal bool IsMainProcessRunning => _processService is { HasExited: false };
+    internal ProfileItem? RunningProfile { get; private set; }
+    internal bool IsTunRunning { get; private set; }
     private bool _linuxSudo = false;
     private Func<bool, string, Task>? _updateFunc;
     private const string _tag = "CoreHandler";
@@ -90,12 +93,24 @@ public class CoreManager
         await CoreStop();
         await Task.Delay(100);
 
+        if (!Cfst.CfstDesktopRuntime.AllowsFormalProxy)
+        {
+            return;
+        }
+
         if (Utils.IsWindows() && (mainContext?.IsTunEnabled == true || preContext?.IsTunEnabled == true))
         {
             await Task.Delay(100);
-            await WindowsUtils.RemoveTunDevice();
+            if (!Cfst.CfstDesktopRuntime.IsEnabled)
+            {
+                await WindowsUtils.RemoveTunDevice();
+            }
         }
 
+        if (!Cfst.CfstDesktopRuntime.AllowsFormalProxy)
+        {
+            return;
+        }
         await CoreStart(mainContext);
         await WaitForProxyPort(preContext);
         await CoreStartPreService(preContext);
@@ -104,6 +119,8 @@ public class CoreManager
 
         if (_processService != null)
         {
+            RunningProfile = node;
+            IsTunRunning = preContext?.IsTunEnabled == true || mainContext.IsTunEnabled;
             await UpdateFunc(true, $"{node.GetSummary()}");
         }
     }
@@ -151,6 +168,8 @@ public class CoreManager
 
     public async Task CoreStop()
     {
+        RunningProfile = null;
+        IsTunRunning = false;
         try
         {
             if (_linuxSudo)

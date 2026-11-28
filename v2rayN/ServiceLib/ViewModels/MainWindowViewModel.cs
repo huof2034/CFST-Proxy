@@ -318,8 +318,10 @@ public partial class MainWindowViewModel : MyReactiveObject
             .ObserveOn(RxSchedulers.MainThreadScheduler)
             .SubscribeAsync(async blProxy => await UpdateSubscriptionProcess("", blProxy));
 
-        _ = Init();
+        Initialization = Init();
     }
+
+    internal Task Initialization { get; }
 
     private async Task Init()
     {
@@ -665,6 +667,12 @@ public partial class MainWindowViewModel : MyReactiveObject
 
     private bool _hasNextReloadJob = false;
     private readonly SemaphoreSlim _reloadSemaphore = new(1, 1);
+
+    internal async Task WaitForReloadAsync()
+    {
+        await _reloadSemaphore.WaitAsync();
+        _reloadSemaphore.Release();
+    }
 
     public async Task Reload()
     {

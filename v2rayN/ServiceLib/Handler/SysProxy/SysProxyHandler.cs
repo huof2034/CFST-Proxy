@@ -7,11 +7,24 @@ public static class SysProxyHandler
 
     public static async Task<bool> UpdateSysProxy(Config config, bool forceDisable)
     {
-        if (!Cfst.CfstDesktopRuntime.AllowsFormalProxy)
+        if (Cfst.CfstDesktopRuntime.IsEnabled && OperatingSystem.IsWindows())
         {
-            return true;
+            return Cfst.CfstDesktopRuntime.Session is { } session &&
+                await session.ApplySystemProxyAsync(forceDisable, () => UpdateSysProxyCore(config, false));
         }
+        return await UpdateSysProxyCore(config, forceDisable);
+    }
 
+    internal static void StopCfstPac()
+    {
+        if (_pacManager.IsValueCreated)
+        {
+            _pacManager.Value.Stop();
+        }
+    }
+
+    private static async Task<bool> UpdateSysProxyCore(Config config, bool forceDisable)
+    {
         var type = config.SystemProxyItem.SysProxyType;
 
         if (forceDisable && type != ESysProxyType.Unchanged)
@@ -68,6 +81,7 @@ public static class SysProxyHandler
         catch (Exception ex)
         {
             Logging.SaveLog(_tag, ex);
+            return false;
         }
         return true;
     }

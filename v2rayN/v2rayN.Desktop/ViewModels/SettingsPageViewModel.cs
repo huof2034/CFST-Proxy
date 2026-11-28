@@ -119,6 +119,7 @@ public partial class SettingsPageViewModel : MyReactiveObject
             inbound.AllowLANConn = AllowLanConn;
         }
 
+        var previousAutoRun = _config.GuiItem.AutoRun;
         _config.GuiItem.AutoRun = AutoRun;
         _config.UiItem.Hide2TrayWhenClose = HideToTrayWhenClose;
         _config.UiItem.AutoHideStartup = AutoHideStartup;
@@ -140,6 +141,10 @@ public partial class SettingsPageViewModel : MyReactiveObject
         }
 
         await ConfigHandler.SaveConfig(_config);
+        if (previousAutoRun != AutoRun)
+        {
+            await AutoStartupHandler.UpdateTask(_config);
+        }
         await StatusBarVm.InboundDisplayStatus();
 
         if (_sessionService.Snapshot.State == ProxySessionState.Connected && _sessionService is not PreviewProxySessionService)

@@ -224,7 +224,7 @@
                                     <Label
                                         Margin="{StaticResource MarginLr4}"
                                         Classes="Solid Red"
-                                        Content="{x:Static resx:ResUI.TipActiveServer}"
+                                        Content="已选"
                                         IsVisible="{Binding IsActive}"
                                         Theme="{DynamicResource TagLabel}" />
                                     <TextBlock

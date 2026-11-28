@@ -125,7 +125,19 @@ public sealed class AppManager
         {
             Logging.SaveLog("AppExitAsync Begin");
 
-            await SysProxyHandler.UpdateSysProxy(_config, true);
+            if (OperatingSystem.IsWindows() && Cfst.CfstDesktopRuntime.Session is { } session)
+            {
+                session.StopWatching();
+                await session.DisconnectAsync();
+            }
+            else
+            {
+                await SysProxyHandler.UpdateSysProxy(_config, true);
+            }
+            if (Cfst.CfstDesktopRuntime.Optimization is { Snapshot: { } optimizationRun } optimization)
+            {
+                await optimization.CancelAsync(optimizationRun.RunId);
+            }
             AppEvents.AppExitRequested.Publish();
             await Task.Delay(50); //Wait for AppExitRequested to be processed
 

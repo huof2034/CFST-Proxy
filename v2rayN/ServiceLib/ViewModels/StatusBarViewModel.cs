@@ -112,7 +112,7 @@ public partial class StatusBarViewModel : MyReactiveObject
         BlSystemProxyPacVisible = Utils.IsWindows();
         BlIsNonWindows = Utils.IsNonWindows();
 
-        if (_config.TunModeItem.EnableTun && AllowEnableTun())
+        if (_config.TunModeItem.EnableTun && (Cfst.CfstDesktopRuntime.IsEnabled || AllowEnableTun()))
         {
             EnableTun = true;
         }
@@ -436,6 +436,12 @@ public partial class StatusBarViewModel : MyReactiveObject
         }
 
         _config.TunModeItem.EnableTun = EnableTun;
+
+        if (Cfst.CfstDesktopRuntime.IsEnabled && !Cfst.CfstDesktopRuntime.AllowsFormalProxy)
+        {
+            await ConfigHandler.SaveConfig(_config);
+            return;
+        }
 
         if (EnableTun && AllowEnableTun() == false)
         {
