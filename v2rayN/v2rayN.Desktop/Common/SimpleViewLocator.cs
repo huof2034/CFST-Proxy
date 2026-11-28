@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using Avalonia.Controls.Templates;
 using v2rayN.Desktop.ViewModels;
 using v2rayN.Desktop.Views;
+using v2rayN.Desktop.Views.Cfst;
 
 namespace v2rayN.Desktop.Common;
 
@@ -36,6 +37,10 @@ public class SimpleViewLocator : IDataTemplate
         RegisterViewFactory<SubEditViewModel, SubEditWindow>();
         RegisterViewFactory<SubSettingViewModel, SubSettingWindow>();
         RegisterViewFactory<ThemeSettingViewModel, ThemeSettingView>();
+        RegisterViewFactory<HomeViewModel, HomeView>();
+        RegisterViewFactory<NodesPageViewModel, NodesPageView>();
+        RegisterViewFactory<OptimizationViewModel, OptimizationView>();
+        RegisterViewFactory<SettingsPageViewModel, SettingsPageView>();
     }
 
     public static SimpleViewLocator Instance => _instance.Value;
@@ -71,7 +76,11 @@ public class SimpleViewLocator : IDataTemplate
         return vmType == typeof(MsgViewModel)
                || vmType == typeof(ClashProxiesViewModel)
                || vmType == typeof(ClashConnectionsViewModel)
-               || vmType == typeof(ProfilesViewModel);
+               || vmType == typeof(ProfilesViewModel)
+               || vmType == typeof(HomeViewModel)
+               || vmType == typeof(NodesPageViewModel)
+               || vmType == typeof(OptimizationViewModel)
+               || vmType == typeof(SettingsPageViewModel);
     }
 
     private static Control CreateView(Func<Control?> factory, Type vmType)

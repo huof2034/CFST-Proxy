@@ -1,0 +1,136 @@
+<Styles xmlns="https://github.com/avaloniaui" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Accessible focus visual for keyboard navigation -->
+    <Style Selector="Button:focus-visible, RadioButton:focus-visible, ToggleSwitch:focus-visible, ComboBox:focus-visible, TextBox:focus-visible">
+        <Setter Property="BorderBrush" Value="{DynamicResource CfstAccentBrush}" />
+    </Style>
+
+    <Style Selector="Border.CfstCard">
+        <Setter Property="Background" Value="{DynamicResource CfstSurfaceCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CfstBorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="12" />
+        <Setter Property="Padding" Value="16" />
+    </Style>
+
+    <Style Selector="Border.CfstCardCompact">
+        <Setter Property="Background" Value="{DynamicResource CfstSurfaceCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CfstBorderSubtleBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="12" />
+    </Style>
+
+    <Style Selector="Border.CfstHeroCard">
+        <Setter Property="Background" Value="{DynamicResource CfstSurfaceCardBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CfstBorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="CornerRadius" Value="14" />
+        <Setter Property="Padding" Value="20" />
+    </Style>
+
+    <Style Selector="Border.CfstPill">
+        <Setter Property="CornerRadius" Value="999" />
+        <Setter Property="Padding" Value="10,4" />
+        <Setter Property="VerticalAlignment" Value="Center" />
+    </Style>
+
+    <Style Selector="Border.CfstBanner">
+        <Setter Property="CornerRadius" Value="10" />
+        <Setter Property="Padding" Value="14,10" />
+        <Setter Property="BorderThickness" Value="1" />
+    </Style>
+
+    <Style Selector="TextBlock.CfstPageTitle">
+        <Setter Property="FontSize" Value="20" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.CfstPageSubtitle">
+        <Setter Property="FontSize" Value="12.5" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextMutedBrush}" />
+        <Setter Property="TextWrapping" Value="Wrap" />
+    </Style>
+
+    <Style Selector="TextBlock.CfstSectionTitle">
+        <Setter Property="FontSize" Value="14" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.CfstMetricValue">
+        <Setter Property="FontSize" Value="22" />
+        <Setter Property="FontWeight" Value="Bold" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="TextBlock.CfstCaption">
+        <Setter Property="FontSize" Value="12" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextSecondaryBrush}" />
+    </Style>
+
+    <Style Selector="PathIcon.CfstVector">
+        <Setter Property="Width" Value="18" />
+        <Setter Property="Height" Value="18" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextSecondaryBrush}" />
+    </Style>
+
+    <Style Selector="Button.CfstNavButton">
+        <Setter Property="HorizontalAlignment" Value="Stretch" />
+        <Setter Property="HorizontalContentAlignment" Value="Left" />
+        <Setter Property="Padding" Value="12,10" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Background" Value="Transparent" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="BorderBrush" Value="Transparent" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextSecondaryBrush}" />
+    </Style>
+
+    <Style Selector="Button.CfstNavButton:pointerover">
+        <Setter Property="Background" Value="{DynamicResource CfstSurfaceInputBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextPrimaryBrush}" />
+    </Style>
+
+    <Style Selector="Button.CfstNavButton.Active">
+        <Setter Property="Background" Value="{DynamicResource CfstAccentSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CfstAccentBrush}" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstAccentTextBrush}" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.CfstPrimary">
+        <Setter Property="Background" Value="{DynamicResource CfstAccentBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="16,8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+
+    <Style Selector="Button.CfstPrimary:pointerover /template/ ContentPresenter">
+        <Setter Property="Background" Value="{DynamicResource CfstAccentHoverBrush}" />
+        <Setter Property="Foreground" Value="#FFFFFF" />
+    </Style>
+
+    <Style Selector="Button.CfstPrimary:disabled /template/ ContentPresenter">
+        <Setter Property="Opacity" Value="0.45" />
+    </Style>
+
+    <Style Selector="Button.CfstSecondary">
+        <Setter Property="Background" Value="{DynamicResource CfstSurfaceCardAltBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CfstBorderStrongBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstTextPrimaryBrush}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="12,7" />
+    </Style>
+
+    <Style Selector="Button.CfstDanger">
+        <Setter Property="Background" Value="{DynamicResource CfstDangerSoftBrush}" />
+        <Setter Property="BorderBrush" Value="{DynamicResource CfstDangerBrush}" />
+        <Setter Property="BorderThickness" Value="1" />
+        <Setter Property="Foreground" Value="{DynamicResource CfstDangerBrush}" />
+        <Setter Property="CornerRadius" Value="8" />
+        <Setter Property="Padding" Value="14,8" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+    </Style>
+</Styles>

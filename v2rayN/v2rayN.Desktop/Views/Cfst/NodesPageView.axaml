@@ -1,0 +1,177 @@
+<UserControl
+    x:Class="v2rayN.Desktop.Views.Cfst.NodesPageView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:views="clr-namespace:v2rayN.Desktop.Views"
+    xmlns:vms="clr-namespace:v2rayN.Desktop.ViewModels"
+    d:DesignHeight="680"
+    d:DesignWidth="880"
+    x:DataType="vms:NodesPageViewModel"
+    Design.DataContext="{x:Static dd:DesignData.NodesPage}"
+    mc:Ignorable="d">
+    <DockPanel Margin="20,16,20,16">
+        <!-- Header & Action Toolbar -->
+        <StackPanel
+            Margin="0,0,0,12"
+            DockPanel.Dock="Top"
+            Spacing="12">
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Spacing="4">
+                    <TextBlock Classes="CfstPageTitle" Text="节点与订阅" />
+                    <TextBlock
+                        Classes="CfstPageSubtitle"
+                        Text="{Binding SessionConnectionNote}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Preferred Added Banner -->
+            <Border
+                Background="{DynamicResource CfstSuccessSoftBrush}"
+                BorderBrush="{DynamicResource CfstSuccessBrush}"
+                Classes="CfstBanner"
+                IsVisible="{Binding HasPreferredBanner}">
+                <DockPanel LastChildFill="True">
+                    <StackPanel
+                        Margin="12,0,0,0"
+                        DockPanel.Dock="Right"
+                        Orientation="Horizontal"
+                        Spacing="8">
+                        <Button
+                            Classes="CfstPrimary"
+                            Command="{Binding LocateAddedProfileCmd}"
+                            Content="定位该节点" />
+                        <Button
+                            Classes="CfstSecondary"
+                            Command="{Binding DismissBannerCmd}"
+                            Content="收起" />
+                    </StackPanel>
+                    <StackPanel Orientation="Horizontal" Spacing="8">
+                        <PathIcon
+                            Width="18"
+                            Height="18"
+                            VerticalAlignment="Center"
+                            Data="{StaticResource CfstIconLocate}"
+                            Foreground="{DynamicResource CfstSuccessBrush}" />
+                        <TextBlock
+                            VerticalAlignment="Center"
+                            Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                            Text="{Binding PreferredBannerText}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Unified Search + Actions Bar -->
+            <Border Classes="CfstCardCompact">
+                <WrapPanel Orientation="Horizontal">
+                    <TextBox
+                        x:Name="txtQuickSearch"
+                        Width="230"
+                        Margin="0,0,8,4"
+                        AutomationProperties.Name="搜索节点"
+                        PlaceholderText="搜索节点名称、地址或协议..."
+                        Text="{Binding SearchText}" />
+                    <Button
+                        Margin="0,0,8,4"
+                        Classes="CfstSecondary"
+                        Command="{Binding SearchNowCmd}"
+                        Content="搜索" />
+                    <Button
+                        Margin="0,0,12,4"
+                        Classes="CfstSecondary"
+                        Command="{Binding ClearSearchCmd}"
+                        Content="重置"
+                        IsVisible="{Binding SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+
+                    <!-- New / Import -->
+                    <Button
+                        Margin="0,0,8,4"
+                        Classes="CfstPrimary"
+                        Content="+ 新建 / 导入">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Command="{Binding MainVm.AddVlessServerCmd}" Header="{x:Static resx:ResUI.menuAddVlessServer}" />
+                                <MenuItem Command="{Binding MainVm.AddVmessServerCmd}" Header="{x:Static resx:ResUI.menuAddVmessServer}" />
+                                <MenuItem Command="{Binding MainVm.AddTrojanServerCmd}" Header="{x:Static resx:ResUI.menuAddTrojanServer}" />
+                                <MenuItem Command="{Binding MainVm.AddShadowsocksServerCmd}" Header="{x:Static resx:ResUI.menuAddShadowsocksServer}" />
+                                <MenuItem Command="{Binding MainVm.AddHysteria2ServerCmd}" Header="{x:Static resx:ResUI.menuAddHysteria2Server}" />
+                                <MenuItem Command="{Binding MainVm.AddCustomServerCmd}" Header="{x:Static resx:ResUI.menuAddCustomServer}" />
+                                <Separator />
+                                <MenuItem Command="{Binding MainVm.AddServerViaClipboardCmd}" Header="{x:Static resx:ResUI.menuAddServerViaClipboard}" />
+                                <MenuItem Command="{Binding MainVm.AddServerViaScanCmd}" Header="{x:Static resx:ResUI.menuAddServerViaScan}" />
+                                <MenuItem Command="{Binding MainVm.AddServerViaImageCmd}" Header="{x:Static resx:ResUI.menuAddServerViaImage}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <!-- Subscriptions -->
+                    <Button
+                        Margin="0,0,8,4"
+                        Classes="CfstSecondary"
+                        Content="订阅管理与更新">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Command="{Binding MainVm.SubSettingCmd}" Header="{x:Static resx:ResUI.menuSubSetting}" />
+                                <Separator />
+                                <MenuItem Command="{Binding MainVm.SubUpdateCmd}" Header="{x:Static resx:ResUI.menuSubUpdate}" />
+                                <MenuItem Command="{Binding MainVm.SubUpdateViaProxyCmd}" Header="{x:Static resx:ResUI.menuSubUpdateViaProxy}" />
+                                <MenuItem Command="{Binding MainVm.SubGroupUpdateCmd}" Header="{x:Static resx:ResUI.menuSubGroupUpdate}" />
+                                <MenuItem Command="{Binding MainVm.SubGroupUpdateViaProxyCmd}" Header="{x:Static resx:ResUI.menuSubGroupUpdateViaProxy}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <!-- Batch Speedtest -->
+                    <Button
+                        Margin="0,0,8,4"
+                        Classes="CfstSecondary"
+                        Content="批量测速">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Command="{Binding ProfilesVm.FastRealPingCmd}" Header="{x:Static resx:ResUI.menuFastRealPing}" />
+                                <MenuItem Command="{Binding ProfilesVm.MixedTestServerCmd}" Header="{x:Static resx:ResUI.menuMixedTestServer}" />
+                                <MenuItem Command="{Binding ProfilesVm.SpeedServerCmd}" Header="{x:Static resx:ResUI.menuSpeedServer}" />
+                                <MenuItem Command="{Binding ProfilesVm.TcpingServerCmd}" Header="{x:Static resx:ResUI.menuTcpingServer}" />
+                                <Separator />
+                                <MenuItem Command="{Binding StopBatchSpeedtestCmd}" Header="停止测速" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <!-- Export -->
+                    <Button
+                        Margin="0,0,8,4"
+                        Classes="CfstSecondary"
+                        Content="导出 / 编辑">
+                        <Button.Flyout>
+                            <MenuFlyout>
+                                <MenuItem Command="{Binding ProfilesVm.EditServerCmd}" Header="{x:Static resx:ResUI.menuEditServer}" />
+                                <MenuItem Command="{Binding ProfilesVm.ShareServerCmd}" Header="{x:Static resx:ResUI.menuShareServer}" />
+                                <Separator />
+                                <MenuItem Command="{Binding ProfilesVm.Export2ShareUrlCmd}" Header="{x:Static resx:ResUI.menuExport2ShareUrl}" />
+                                <MenuItem Command="{Binding ProfilesVm.Export2ShareUrlBase64Cmd}" Header="{x:Static resx:ResUI.menuExport2ShareUrlBase64}" />
+                                <MenuItem Command="{Binding ProfilesVm.Export2ClientConfigCmd}" Header="{x:Static resx:ResUI.menuExport2ClientConfig}" />
+                                <MenuItem Command="{Binding ProfilesVm.Export2ClientConfigClipboardCmd}" Header="{x:Static resx:ResUI.menuExport2ClientConfigClipboard}" />
+                            </MenuFlyout>
+                        </Button.Flyout>
+                    </Button>
+
+                    <Button
+                        Margin="0,0,0,4"
+                        Classes="CfstSecondary"
+                        Command="{Binding ApplySelectedToSessionCmd}"
+                        Content="设为当前选中" />
+                </WrapPanel>
+            </Border>
+        </StackPanel>
+
+        <!-- Reuse upstream ProfilesView with full DataGrid, groups, drag-drop, and context menu -->
+        <Border Padding="4" Classes="CfstCard">
+            <views:ProfilesView x:Name="profilesView" DataContext="{Binding ProfilesVm}" />
+        </Border>
+    </DockPanel>
+</UserControl>

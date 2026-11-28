@@ -1,0 +1,366 @@
+<UserControl
+    x:Class="v2rayN.Desktop.Views.Cfst.HomeView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vms="clr-namespace:v2rayN.Desktop.ViewModels"
+    d:DesignHeight="680"
+    d:DesignWidth="880"
+    x:DataType="vms:HomeViewModel"
+    Design.DataContext="{x:Static dd:DesignData.Home}"
+    mc:Ignorable="d">
+    <UserControl.Styles>
+        <Style Selector="Border.SessionHero.Connected">
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstSuccessBrush}" />
+        </Style>
+        <Style Selector="Border.SessionHero.Failed">
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstDangerBrush}" />
+        </Style>
+        <Style Selector="Border.StateBadge">
+            <Setter Property="Background" Value="{DynamicResource CfstNeutralSoftBrush}" />
+        </Style>
+        <Style Selector="Border.StateBadge.Connected">
+            <Setter Property="Background" Value="{DynamicResource CfstSuccessSoftBrush}" />
+        </Style>
+        <Style Selector="Border.StateBadge.Connecting">
+            <Setter Property="Background" Value="{DynamicResource CfstInfoSoftBrush}" />
+        </Style>
+        <Style Selector="Border.StateBadge.Failed">
+            <Setter Property="Background" Value="{DynamicResource CfstDangerSoftBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,20,24" Spacing="16">
+            <!-- Header -->
+            <DockPanel LastChildFill="True">
+                <StackPanel DockPanel.Dock="Left" Spacing="4">
+                    <TextBlock Classes="CfstPageTitle" Text="代理总览" />
+                    <TextBlock
+                        Classes="CfstPageSubtitle"
+                        Text="{Binding RuntimeIsolationHint}" />
+                </StackPanel>
+            </DockPanel>
+
+            <!-- Issue / Conflict Banner -->
+            <Border
+                Background="{DynamicResource CfstDangerSoftBrush}"
+                BorderBrush="{DynamicResource CfstDangerBrush}"
+                Classes="CfstBanner"
+                IsVisible="{Binding HasIssue}">
+                <DockPanel LastChildFill="True">
+                    <Button
+                        Margin="12,0,0,0"
+                        VerticalAlignment="Center"
+                        Classes="CfstSecondary"
+                        Command="{Binding ClearConflictPreviewCmd}"
+                        Content="重新检测"
+                        DockPanel.Dock="Right" />
+                    <StackPanel Orientation="Horizontal" Spacing="10">
+                        <PathIcon
+                            Width="20"
+                            Height="20"
+                            VerticalAlignment="Center"
+                            Data="{StaticResource CfstIconWarning}"
+                            Foreground="{DynamicResource CfstDangerBrush}" />
+                        <StackPanel Spacing="2">
+                            <TextBlock
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource CfstDangerBrush}"
+                                Text="当前连接受阻" />
+                            <TextBlock
+                                Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                                Text="{Binding IssueText}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </StackPanel>
+                </DockPanel>
+            </Border>
+
+            <!-- Action Feedback Banner -->
+            <Border
+                Background="{DynamicResource CfstInfoSoftBrush}"
+                BorderBrush="{DynamicResource CfstInfoBrush}"
+                Classes="CfstBanner"
+                IsVisible="{Binding HasActionFeedback}">
+                <TextBlock
+                    Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                    Text="{Binding ActionFeedbackText}"
+                    TextWrapping="Wrap" />
+            </Border>
+
+            <!-- Hero Connection Card -->
+            <Border
+                Classes="CfstHeroCard SessionHero"
+                Classes.Connected="{Binding IsConnected}"
+                Classes.Failed="{Binding IsFailed}">
+                <StackPanel Spacing="16">
+                    <WrapPanel Orientation="Horizontal">
+                        <StackPanel MinWidth="260" Margin="0,0,16,8" Spacing="6">
+                            <StackPanel Orientation="Horizontal" Spacing="10">
+                                <Border
+                                    Classes="CfstPill StateBadge"
+                                    Classes.Connected="{Binding IsConnected}"
+                                    Classes.Connecting="{Binding IsConnectingOrDisconnecting}"
+                                    Classes.Failed="{Binding IsFailed}">
+                                    <TextBlock
+                                        FontSize="12.5"
+                                        FontWeight="SemiBold"
+                                        Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                                        Text="{Binding StateBadgeText}" />
+                                </Border>
+                                <TextBlock
+                                    VerticalAlignment="Center"
+                                    FontSize="13"
+                                    Foreground="{DynamicResource CfstTextSecondaryBrush}"
+                                    Text="代理会话状态" />
+                            </StackPanel>
+                            <TextBlock
+                                Foreground="{DynamicResource CfstTextSecondaryBrush}"
+                                Text="{Binding StateDescription}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel
+                            HorizontalAlignment="Right"
+                            VerticalAlignment="Center"
+                            Orientation="Horizontal"
+                            Spacing="10">
+                            <Button
+                                MinWidth="120"
+                                AutomationProperties.Name="连接代理"
+                                Classes="CfstPrimary"
+                                Command="{Binding ConnectCmd}"
+                                Content="连接"
+                                IsVisible="{Binding !IsConnected}" />
+                            <Button
+                                MinWidth="120"
+                                AutomationProperties.Name="断开代理"
+                                Classes="CfstDanger"
+                                Command="{Binding DisconnectCmd}"
+                                Content="断开连接"
+                                IsVisible="{Binding IsConnected}" />
+                            <Button
+                                AutomationProperties.Name="前往优选 IP"
+                                Classes="CfstSecondary"
+                                Command="{Binding OpenOptimizationCmd}"
+                                Content="优选 IP" />
+                        </StackPanel>
+                    </WrapPanel>
+
+                    <Separator Background="{DynamicResource CfstBorderSubtleBrush}" />
+
+                    <!-- Selected Node vs Connected Node -->
+                    <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto">
+                        <Border
+                            Grid.Column="0"
+                            Background="{DynamicResource CfstSurfaceCardAltBrush}"
+                            Classes="CfstCardCompact">
+                            <StackPanel Spacing="6">
+                                <DockPanel>
+                                    <TextBlock
+                                        Classes="CfstCaption"
+                                        DockPanel.Dock="Left"
+                                        Text="当前选中节点" />
+                                    <Button
+                                        Padding="6,2"
+                                        HorizontalAlignment="Right"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding OpenNodesCmd}"
+                                        Content="管理节点"
+                                        DockPanel.Dock="Right"
+                                        FontSize="11.5" />
+                                </DockPanel>
+                                <TextBlock
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                                    Text="{Binding SelectedNodeName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding SelectedNodeName}" />
+                                <TextBlock
+                                    Classes="CfstCaption"
+                                    Text="{Binding SelectedNodeAddress}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    AutomationProperties.Name="快速切换选中节点"
+                                    ItemsSource="{Binding QuickProfiles}"
+                                    SelectedItem="{Binding QuickSelectedProfile}">
+                                    <ComboBox.ItemTemplate>
+                                        <DataTemplate>
+                                            <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" />
+                                        </DataTemplate>
+                                    </ComboBox.ItemTemplate>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+
+                        <Border
+                            Grid.Column="2"
+                            Background="{DynamicResource CfstSurfaceCardAltBrush}"
+                            Classes="CfstCardCompact">
+                            <StackPanel Spacing="6">
+                                <DockPanel>
+                                    <TextBlock
+                                        Classes="CfstCaption"
+                                        DockPanel.Dock="Left"
+                                        Text="实际连接节点" />
+                                    <Button
+                                        Padding="6,2"
+                                        HorizontalAlignment="Right"
+                                        Classes="CfstPrimary"
+                                        Command="{Binding ApplySelectedNodeCmd}"
+                                        Content="应用切换"
+                                        DockPanel.Dock="Right"
+                                        FontSize="11.5"
+                                        IsVisible="{Binding HasNodeMismatch}" />
+                                </DockPanel>
+                                <TextBlock
+                                    FontSize="16"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                                    Text="{Binding ConnectedNodeName}"
+                                    TextTrimming="CharacterEllipsis"
+                                    ToolTip.Tip="{Binding ConnectedNodeName}" />
+                                <TextBlock
+                                    Classes="CfstCaption"
+                                    Text="{Binding ConnectedNodeAddress}"
+                                    TextTrimming="CharacterEllipsis" />
+                                <Border
+                                    Padding="8,4"
+                                    Background="{DynamicResource CfstWarningSoftBrush}"
+                                    CornerRadius="6"
+                                    IsVisible="{Binding HasNodeMismatch}">
+                                    <TextBlock
+                                        FontSize="11.5"
+                                        Foreground="{DynamicResource CfstWarningBrush}"
+                                        Text="选中节点与当前运行节点不一致，点击「应用切换」生效。"
+                                        TextWrapping="Wrap" />
+                                </Border>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Traffic Metrics -->
+            <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
+                <Border Grid.Column="0" Classes="CfstCard">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon
+                                Width="16"
+                                Height="16"
+                                Data="{StaticResource CfstIconUpload}"
+                                Foreground="{DynamicResource CfstInfoBrush}" />
+                            <TextBlock Classes="CfstSectionTitle" Text="上行流量" />
+                        </StackPanel>
+                        <TextBlock Classes="CfstMetricValue" Text="{Binding UploadRateText}" />
+                        <TextBlock Classes="CfstCaption" Text="{Binding TotalUploadText, StringFormat='本次会话累计：{0}'}" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Classes="CfstCard">
+                    <StackPanel Spacing="6">
+                        <StackPanel Orientation="Horizontal" Spacing="8">
+                            <PathIcon
+                                Width="16"
+                                Height="16"
+                                Data="{StaticResource CfstIconDownload}"
+                                Foreground="{DynamicResource CfstSuccessBrush}" />
+                            <TextBlock Classes="CfstSectionTitle" Text="下行流量" />
+                        </StackPanel>
+                        <TextBlock Classes="CfstMetricValue" Text="{Binding DownloadRateText}" />
+                        <TextBlock Classes="CfstCaption" Text="{Binding TotalDownloadText, StringFormat='本次会话累计：{0}'}" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- System Proxy & TUN Mode -->
+            <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
+                <Border Grid.Column="0" Classes="CfstCard">
+                    <StackPanel Spacing="10">
+                        <DockPanel>
+                            <StackPanel
+                                DockPanel.Dock="Left"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                                <PathIcon
+                                    Width="18"
+                                    Height="18"
+                                    Data="{StaticResource CfstIconShield}"
+                                    Foreground="{DynamicResource CfstAccentBrush}" />
+                                <TextBlock Classes="CfstSectionTitle" Text="系统代理" />
+                            </StackPanel>
+                            <Border
+                                Background="{DynamicResource CfstAccentSoftBrush}"
+                                Classes="CfstPill"
+                                DockPanel.Dock="Right">
+                                <TextBlock
+                                    FontSize="11.5"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource CfstAccentTextBrush}"
+                                    Text="{Binding SystemProxyStateText}" />
+                            </Border>
+                        </DockPanel>
+                        <TextBlock
+                            Classes="CfstCaption"
+                            Text="{Binding SystemProxyDetailText}"
+                            TextWrapping="Wrap" />
+                        <ComboBox
+                            HorizontalAlignment="Stretch"
+                            AutomationProperties.Name="系统代理模式"
+                            ItemsSource="{Binding SystemProxyModes}"
+                            SelectedItem="{Binding SelectedSysProxyMode}">
+                            <ComboBox.ItemTemplate>
+                                <DataTemplate>
+                                    <TextBlock Text="{Binding Label}" />
+                                </DataTemplate>
+                            </ComboBox.ItemTemplate>
+                        </ComboBox>
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Classes="CfstCard">
+                    <StackPanel Spacing="10">
+                        <DockPanel>
+                            <StackPanel
+                                DockPanel.Dock="Left"
+                                Orientation="Horizontal"
+                                Spacing="8">
+                                <PathIcon
+                                    Width="18"
+                                    Height="18"
+                                    Data="{StaticResource CfstIconSwap}"
+                                    Foreground="{DynamicResource CfstWarningBrush}" />
+                                <TextBlock Classes="CfstSectionTitle" Text="TUN 模式" />
+                            </StackPanel>
+                            <ToggleSwitch
+                                AutomationProperties.Name="TUN 开关"
+                                DockPanel.Dock="Right"
+                                IsChecked="{Binding TunToggleChecked}"
+                                OffContent="关闭"
+                                OnContent="开启" />
+                        </DockPanel>
+                        <TextBlock
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                            Text="{Binding TunStateText}" />
+                        <TextBlock
+                            Classes="CfstCaption"
+                            Text="{Binding TunDetailText}"
+                            TextWrapping="Wrap" />
+                        <Button
+                            HorizontalAlignment="Left"
+                            Classes="CfstSecondary"
+                            Command="{Binding OpenSettingsCmd}"
+                            Content="前往代理设置" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

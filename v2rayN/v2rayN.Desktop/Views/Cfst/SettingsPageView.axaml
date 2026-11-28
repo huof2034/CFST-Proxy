@@ -1,0 +1,278 @@
+<UserControl
+    x:Class="v2rayN.Desktop.Views.Cfst.SettingsPageView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:resx="clr-namespace:ServiceLib.Resx;assembly=ServiceLib"
+    xmlns:views="clr-namespace:v2rayN.Desktop.Views"
+    xmlns:vms="clr-namespace:v2rayN.Desktop.ViewModels"
+    d:DesignHeight="720"
+    d:DesignWidth="900"
+    x:DataType="vms:SettingsPageViewModel"
+    Design.DataContext="{x:Static dd:DesignData.SettingsPage}"
+    mc:Ignorable="d">
+    <DockPanel Margin="20,16,20,16">
+        <!-- Header -->
+        <StackPanel
+            Margin="0,0,0,12"
+            DockPanel.Dock="Top"
+            Spacing="4">
+            <TextBlock Classes="CfstPageTitle" Text="代理设置与工具" />
+            <TextBlock
+                Classes="CfstPageSubtitle"
+                Text="常用选项可直接在当前界面保存；路由、DNS、自定义模板、完整选项及热键沿用上游高级编辑器。" />
+        </StackPanel>
+
+        <TabControl>
+            <!-- Tab 1: Common Proxy, Core, Tray & Hotkeys -->
+            <TabItem Header="常规与热键">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="0,12,0,20" Spacing="14">
+                        <Border
+                            Background="{DynamicResource CfstInfoSoftBrush}"
+                            BorderBrush="{DynamicResource CfstInfoBrush}"
+                            Classes="CfstBanner"
+                            IsVisible="{Binding HasSaveFeedback}">
+                            <TextBlock
+                                Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                                Text="{Binding SaveFeedbackText}"
+                                TextWrapping="Wrap" />
+                        </Border>
+
+                        <!-- Quick Proxy & Behavior Card -->
+                        <Border Classes="CfstCard">
+                            <StackPanel Spacing="12">
+                                <DockPanel>
+                                    <TextBlock
+                                        Classes="CfstSectionTitle"
+                                        DockPanel.Dock="Left"
+                                        Text="入站端口与常用代理参数" />
+                                    <StackPanel
+                                        DockPanel.Dock="Right"
+                                        Orientation="Horizontal"
+                                        Spacing="8">
+                                        <Button
+                                            Classes="CfstSecondary"
+                                            Command="{Binding ReloadFormStateCmd}"
+                                            Content="重置表单" />
+                                        <Button
+                                            Classes="CfstPrimary"
+                                            Command="{Binding SaveQuickSettingsCmd}"
+                                            Content="保存常用设置" />
+                                    </StackPanel>
+                                </DockPanel>
+
+                                <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto">
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,10" Spacing="4">
+                                        <TextBlock Classes="CfstCaption" Text="本地 Mixed/SOCKS 端口" />
+                                        <NumericUpDown
+                                            FormatString="0"
+                                            Maximum="65535"
+                                            Minimum="1024"
+                                            Value="{Binding LocalPort}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10" Spacing="4">
+                                        <TextBlock Classes="CfstCaption" Text="VLESS 默认代理内核" />
+                                        <ComboBox
+                                            HorizontalAlignment="Stretch"
+                                            ItemsSource="{Binding CoreTypeOptions}"
+                                            SelectedItem="{Binding VlessDefaultCore}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,10" Spacing="4">
+                                        <TextBlock Classes="CfstCaption" Text="内核日志级别" />
+                                        <ComboBox
+                                            HorizontalAlignment="Stretch"
+                                            ItemsSource="{Binding LogLevelOptions}"
+                                            SelectedItem="{Binding SelectedLogLevel}" />
+                                    </StackPanel>
+
+                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,10" Spacing="4">
+                                        <TextBlock Classes="CfstCaption" Text="系统代理与 TUN（快捷同步）" />
+                                        <StackPanel Orientation="Horizontal" Spacing="12">
+                                            <ToggleSwitch
+                                                IsChecked="{Binding StatusBarVm.EnableTun}"
+                                                OffContent="TUN 关闭"
+                                                OnContent="TUN 开启" />
+                                            <TextBlock
+                                                VerticalAlignment="Center"
+                                                Classes="CfstCaption"
+                                                Text="系统代理实测为主；TUN 保留入口" />
+                                        </StackPanel>
+                                    </StackPanel>
+
+                                    <WrapPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal">
+                                        <CheckBox Margin="0,0,20,6" Content="允许局域网连接" IsChecked="{Binding AllowLanConn}" />
+                                        <CheckBox Margin="0,0,20,6" Content="关闭主窗口最小化到托盘" IsChecked="{Binding HideToTrayWhenClose}" />
+                                        <CheckBox Margin="0,0,20,6" Content="启动时自动隐藏窗口" IsChecked="{Binding AutoHideStartup}" />
+                                        <CheckBox Margin="0,0,20,6" Content="开机自动启动（CFST Proxy 独立标识）" IsChecked="{Binding AutoRun}" />
+                                        <CheckBox Margin="0,0,20,6" Content="显示实时速率" IsChecked="{Binding DisplayRealTimeSpeed}" />
+                                        <CheckBox Margin="0,0,20,6" Content="启用流量统计" IsChecked="{Binding EnableStatistics}" />
+                                    </WrapPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Upstream Advanced Editors Entry -->
+                        <Border Classes="CfstCard">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="CfstSectionTitle" Text="高级设置编辑器（沿用上游逻辑）" />
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button
+                                        Margin="0,0,8,8"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.OptionSettingCmd}"
+                                        Content="{x:Static resx:ResUI.menuOptionSetting}" />
+                                    <Button
+                                        Margin="0,0,8,8"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.RoutingSettingCmd}"
+                                        Content="{x:Static resx:ResUI.menuRoutingSetting}" />
+                                    <Button
+                                        Margin="0,0,8,8"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.DNSSettingCmd}"
+                                        Content="{x:Static resx:ResUI.menuDNSSetting}" />
+                                    <Button
+                                        Margin="0,0,8,8"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.FullConfigTemplateCmd}"
+                                        Content="{x:Static resx:ResUI.menuFullConfigTemplate}" />
+                                    <Button
+                                        Margin="0,0,8,8"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.GlobalHotkeySettingCmd}"
+                                        Content="{x:Static resx:ResUI.menuGlobalHotkeySetting}" />
+                                    <Button
+                                        Margin="0,0,8,8"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.RebootAsAdminCmd}"
+                                        Content="{x:Static resx:ResUI.menuRebootAsAdmin}"
+                                        IsVisible="{Binding MainVm.BlIsWindows}" />
+                                    <Button
+                                        Margin="0,0,8,8"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.OpenTheFileLocationCmd}"
+                                        Content="打开运行数据目录" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Hotkey Conflict Status -->
+                        <Border
+                            Background="{DynamicResource CfstSurfaceCardBrush}"
+                            BorderBrush="{DynamicResource CfstBorderSubtleBrush}"
+                            Classes="CfstBanner">
+                            <StackPanel Spacing="6">
+                                <DockPanel>
+                                    <TextBlock
+                                        Classes="CfstSectionTitle"
+                                        DockPanel.Dock="Left"
+                                        Text="全局热键状态" />
+                                    <Button
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.GlobalHotkeySettingCmd}"
+                                        Content="配置热键"
+                                        DockPanel.Dock="Right" />
+                                </DockPanel>
+                                <TextBlock
+                                    Foreground="{DynamicResource CfstDangerBrush}"
+                                    IsVisible="{Binding HasHotkeyConflict}"
+                                    Text="{Binding HotkeyConflictSummary}"
+                                    TextWrapping="Wrap" />
+                                <TextBlock
+                                    Classes="CfstCaption"
+                                    IsVisible="{Binding !HasHotkeyConflict}"
+                                    Text="{Binding HotkeyConflictSummary}"
+                                    TextWrapping="Wrap" />
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Routing Presets -->
+                        <Border Classes="CfstCard">
+                            <StackPanel Spacing="10">
+                                <TextBlock Classes="CfstSectionTitle" Text="路由与区域预设" />
+                                <ComboBox
+                                    HorizontalAlignment="Stretch"
+                                    DisplayMemberBinding="{Binding Remarks}"
+                                    ItemsSource="{Binding StatusBarVm.RoutingItems}"
+                                    SelectedItem="{Binding StatusBarVm.SelectedRouting}" />
+                                <WrapPanel Orientation="Horizontal">
+                                    <Button
+                                        Margin="0,0,8,4"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.RegionalPresetDefaultCmd}"
+                                        Content="{x:Static resx:ResUI.menuRegionalPresetsDefault}" />
+                                    <Button
+                                        Margin="0,0,8,4"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.RegionalPresetRussiaCmd}"
+                                        Content="{x:Static resx:ResUI.menuRegionalPresetsRussia}" />
+                                    <Button
+                                        Margin="0,0,0,4"
+                                        Classes="CfstSecondary"
+                                        Command="{Binding MainVm.RegionalPresetIranCmd}"
+                                        Content="{x:Static resx:ResUI.menuRegionalPresetsIran}" />
+                                </WrapPanel>
+                            </StackPanel>
+                        </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Tab 2: Core & Resource Updates (Isolated from Upstream App Self-Update) -->
+            <TabItem Header="内核与资源更新">
+                <DockPanel Margin="0,12,0,12">
+                    <Border
+                        Margin="0,0,0,10"
+                        Background="{DynamicResource CfstInfoSoftBrush}"
+                        BorderBrush="{DynamicResource CfstInfoBrush}"
+                        Classes="CfstBanner"
+                        DockPanel.Dock="Top">
+                        <TextBlock
+                            Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                            Text="{Binding UpdateIsolationNote}"
+                            TextWrapping="Wrap" />
+                    </Border>
+                    <Border Classes="CfstCard">
+                        <views:CheckUpdateView DataContext="{Binding CheckUpdateVm}" />
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Tab 3: Backup & Restore + Data Isolation -->
+            <TabItem Header="备份恢复与目录">
+                <DockPanel Margin="0,12,0,12">
+                    <Border
+                        Margin="0,0,0,10"
+                        Classes="CfstCardCompact"
+                        DockPanel.Dock="Top">
+                        <StackPanel Spacing="6">
+                            <TextBlock Classes="CfstSectionTitle" Text="CFST Proxy 独立身份与数据目录" />
+                            <TextBlock Classes="CfstCaption" Text="{Binding AppIdentityText, StringFormat='应用标识：{0}'}" />
+                            <TextBlock Classes="CfstCaption" Text="{Binding RuntimeDataRootText, StringFormat='独立数据目录：{0}'}" TextWrapping="Wrap" />
+                            <Button
+                                HorizontalAlignment="Left"
+                                Classes="CfstSecondary"
+                                Command="{Binding MainVm.OpenTheFileLocationCmd}"
+                                Content="在资源管理器中打开目录" />
+                        </StackPanel>
+                    </Border>
+                    <Border Classes="CfstCard">
+                        <views:BackupAndRestoreView DataContext="{Binding BackupAndRestoreVm}" />
+                    </Border>
+                </DockPanel>
+            </TabItem>
+
+            <!-- Tab 4: Runtime Logs -->
+            <TabItem Header="运行日志">
+                <Border Margin="0,12,0,12" Padding="4" Classes="CfstCard">
+                    <views:MsgView DataContext="{Binding MsgVm}" />
+                </Border>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</UserControl>

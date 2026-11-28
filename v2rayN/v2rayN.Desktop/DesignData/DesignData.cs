@@ -1,4 +1,5 @@
 using System.Diagnostics;
+using ServiceLib.Cfst.Preview;
 using v2rayN.Desktop.Manager;
 using v2rayN.Desktop.ViewModels;
 
@@ -44,6 +45,20 @@ public static class DesignData
     public static BackupAndRestoreViewModel? BackupAndRestore { get; } = SafeCreate(() => new BackupAndRestoreViewModel());
 
     public static ThemeSettingViewModel? ThemeSetting { get; } = SafeCreate(() => new ThemeSettingViewModel());
+
+    public static CfstShellViewModel? CfstShell { get; } = SafeCreate(() => new CfstShellViewModel(CreateMainWindow()));
+
+    public static HomeViewModel? Home { get; } = SafeCreate(() => new HomeViewModel(
+        new PreviewProxySessionService(), CreateMainWindow(), () => { }, () => { }, () => { }));
+
+    public static NodesPageViewModel? NodesPage { get; } = SafeCreate(() => new NodesPageViewModel(
+        CreateMainWindow(), new PreviewProxySessionService()));
+
+    public static OptimizationViewModel? Optimization { get; } = SafeCreate(() => new OptimizationViewModel(
+        new PreviewCfOptimizationService(), (_, _, _) => Task.CompletedTask));
+
+    public static SettingsPageViewModel? SettingsPage { get; } = SafeCreate(() => new SettingsPageViewModel(
+        CreateMainWindow(), new PreviewProxySessionService()));
 
     // ── ViewModels that require constructor parameters ─────────────────────
 
