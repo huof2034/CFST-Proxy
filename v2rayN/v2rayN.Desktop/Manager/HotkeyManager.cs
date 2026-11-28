@@ -8,6 +8,9 @@ public sealed class HotkeyManager
     private static readonly Lazy<HotkeyManager> _instance = new(() => new());
     public static HotkeyManager Instance = _instance.Value;
     private readonly Dictionary<int, EGlobalHotkey> _hotkeyTriggerDic = new();
+    private readonly List<string> _failedHotkeys = [];
+
+    public IReadOnlyList<string> FailedHotkeys => _failedHotkeys;
 
     [SupportedOSPlatform("windows")]
     private GlobalHotKeys.HotKeyManager? _hotKeyManager;
@@ -39,7 +42,8 @@ public sealed class HotkeyManager
     [SupportedOSPlatform("windows")]
     private void Register()
     {
-        if (_config.GlobalHotkeys.Any(t => t.KeyCode > 0) == false)
+        _failedHotkeys.Clear();
+        if (_config?.GlobalHotkeys.Any(t => t.KeyCode > 0) != true)
         {
             return;
         }
@@ -73,9 +77,35 @@ public sealed class HotkeyManager
             {
                 _hotkeyTriggerDic.Add(result.Id, item.EGlobalHotkey);
             }
+            else
+            {
+                _failedHotkeys.Add($"{item.EGlobalHotkey}: {FormatShortcut(item)}");
+            }
         }
 
         _hotKeyManager.HotKeyPressed += OnNext;
+    }
+
+    private static string FormatShortcut(KeyEventItem item)
+    {
+        var parts = new List<string>(4);
+        if (item.Control)
+        {
+            parts.Add("Ctrl");
+        }
+        if (item.Shift)
+        {
+            parts.Add("Shift");
+        }
+        if (item.Alt)
+        {
+            parts.Add("Alt");
+        }
+        if (item.KeyCode is > 0)
+        {
+            parts.Add(((Key)item.KeyCode).ToString());
+        }
+        return string.Join("+", parts);
     }
 
     private void OnNext(HotKey key)

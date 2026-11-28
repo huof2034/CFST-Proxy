@@ -1,0 +1,403 @@
+<UserControl
+    x:Class="v2rayN.Desktop.Views.Cfst.OptimizationView"
+    xmlns="https://github.com/avaloniaui"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+    xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
+    xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+    xmlns:vms="clr-namespace:v2rayN.Desktop.ViewModels"
+    d:DesignHeight="760"
+    d:DesignWidth="920"
+    x:DataType="vms:OptimizationViewModel"
+    Design.DataContext="{x:Static dd:DesignData.Optimization}"
+    mc:Ignorable="d">
+    <UserControl.Styles>
+        <Style Selector="Border.OptBanner">
+            <Setter Property="Background" Value="{DynamicResource CfstInfoSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstInfoBrush}" />
+        </Style>
+        <Style Selector="Border.OptBanner.Success">
+            <Setter Property="Background" Value="{DynamicResource CfstSuccessSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstSuccessBrush}" />
+        </Style>
+        <Style Selector="Border.OptBanner.Warning">
+            <Setter Property="Background" Value="{DynamicResource CfstWarningSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstWarningBrush}" />
+        </Style>
+        <Style Selector="Border.OptBanner.Danger">
+            <Setter Property="Background" Value="{DynamicResource CfstDangerSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstDangerBrush}" />
+        </Style>
+        <Style Selector="Border.StepPill">
+            <Setter Property="Background" Value="{DynamicResource CfstNeutralSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstBorderSubtleBrush}" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="CornerRadius" Value="8" />
+            <Setter Property="Padding" Value="10,6" />
+        </Style>
+        <Style Selector="Border.StepPill.Reached">
+            <Setter Property="Background" Value="{DynamicResource CfstAccentSoftBrush}" />
+            <Setter Property="BorderBrush" Value="{DynamicResource CfstAccentBrush}" />
+        </Style>
+    </UserControl.Styles>
+
+    <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="20,16,20,24" Spacing="14">
+            <!-- Header -->
+            <StackPanel Spacing="4">
+                <TextBlock Classes="CfstPageTitle" Text="Cloudflare 优选 IP" />
+                <TextBlock
+                    Classes="CfstPageSubtitle"
+                    Text="基于固定 VLESS + WS + TLS 域名模板执行 CFST TCP 初筛、SNI TLS 校验与独立 Xray 4 MiB 交替代理实测。" />
+            </StackPanel>
+
+            <!-- Template & Download Source Controls -->
+            <Border Classes="CfstCard">
+                <StackPanel Spacing="12">
+                    <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
+                        <StackPanel Grid.Column="0" Spacing="6">
+                            <DockPanel>
+                                <TextBlock
+                                    Classes="CfstSectionTitle"
+                                    DockPanel.Dock="Left"
+                                    Text="测速模板（VLESS + WS + TLS）" />
+                                <Button
+                                    Padding="8,2"
+                                    Classes="CfstSecondary"
+                                    Command="{Binding ReloadTemplatesCmd}"
+                                    Content="刷新模板"
+                                    DockPanel.Dock="Right"
+                                    FontSize="11.5" />
+                            </DockPanel>
+                            <ComboBox
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="选择优选模板"
+                                IsEnabled="{Binding !IsRunning}"
+                                ItemsSource="{Binding Templates}"
+                                SelectedItem="{Binding SelectedTemplate}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding DisplayTitle}" />
+                                            <TextBlock
+                                                FontSize="11.5"
+                                                Foreground="{DynamicResource CfstTextMutedBrush}"
+                                                Text="{Binding EndpointText}" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBlock
+                                FontSize="12"
+                                Foreground="{DynamicResource CfstTextSecondaryBrush}"
+                                IsVisible="{Binding SelectedTemplate, Converter={x:Static ObjectConverters.IsNotNull}}"
+                                Text="{Binding SelectedTemplate.StatusSummary}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+
+                        <StackPanel Grid.Column="2" Spacing="6">
+                            <TextBlock Classes="CfstSectionTitle" Text="4 MiB 下载测速源" />
+                            <ComboBox
+                                HorizontalAlignment="Stretch"
+                                AutomationProperties.Name="选择下载测速源"
+                                IsEnabled="{Binding !IsRunning}"
+                                ItemsSource="{Binding DownloadSources}"
+                                SelectedItem="{Binding SelectedDownloadSource}">
+                                <ComboBox.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Spacing="2">
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                            <TextBlock
+                                                FontSize="11.5"
+                                                Foreground="{DynamicResource CfstTextMutedBrush}"
+                                                Text="{Binding Description}"
+                                                TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ComboBox.ItemTemplate>
+                            </ComboBox>
+                            <TextBox
+                                AutomationProperties.Name="自定义 HTTPS 下载源 URL"
+                                IsEnabled="{Binding !IsRunning}"
+                                IsVisible="{Binding IsCustomUriVisible}"
+                                PlaceholderText="输入 https:// 开头的 4 MiB 测试载荷地址"
+                                Text="{Binding CustomDownloadUriText}" />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Action Bar -->
+                    <WrapPanel Orientation="Horizontal">
+                        <Button
+                            MinWidth="128"
+                            Margin="0,0,10,4"
+                            AutomationProperties.Name="开始优选测速"
+                            Classes="CfstPrimary"
+                            Command="{Binding StartCmd}"
+                            Content="开始优选"
+                            IsEnabled="{Binding CanStartRun}" />
+                        <Button
+                            MinWidth="112"
+                            Margin="0,0,10,4"
+                            AutomationProperties.Name="取消优选测速"
+                            Classes="CfstDanger"
+                            Command="{Binding CancelCmd}"
+                            Content="取消测速"
+                            IsEnabled="{Binding CanCancelRun}" />
+                        <Button
+                            MinWidth="148"
+                            Margin="0,0,10,4"
+                            AutomationProperties.Name="添加首选节点"
+                            Classes="CfstPrimary"
+                            Command="{Binding AddPreferredCmd}"
+                            Content="添加首选节点"
+                            IsEnabled="{Binding CanAddPreferred}" />
+                    </WrapPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Add Preferred Result Feedback -->
+            <Border
+                Background="{DynamicResource CfstAccentSoftBrush}"
+                BorderBrush="{DynamicResource CfstAccentBrush}"
+                Classes="CfstBanner"
+                IsVisible="{Binding HasAddFeedback}">
+                <DockPanel LastChildFill="True">
+                    <Button
+                        Margin="12,0,0,0"
+                        Classes="CfstPrimary"
+                        Command="{Binding LocateAddedNodeCmd}"
+                        Content="在节点列表中定位"
+                        DockPanel.Dock="Right"
+                        IsVisible="{Binding CanLocateAddedProfile}" />
+                    <TextBlock
+                        VerticalAlignment="Center"
+                        Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                        Text="{Binding AddFeedbackText}"
+                        TextWrapping="Wrap" />
+                </DockPanel>
+            </Border>
+
+            <!-- Stage Progress & Time Budget -->
+            <Border Classes="CfstCard">
+                <StackPanel Spacing="12">
+                    <DockPanel>
+                        <StackPanel
+                            DockPanel.Dock="Left"
+                            Orientation="Horizontal"
+                            Spacing="10">
+                            <TextBlock Classes="CfstSectionTitle" Text="阶段进度：" />
+                            <Border Background="{DynamicResource CfstAccentSoftBrush}" Classes="CfstPill">
+                                <TextBlock
+                                    FontSize="12"
+                                    FontWeight="SemiBold"
+                                    Foreground="{DynamicResource CfstAccentTextBrush}"
+                                    Text="{Binding StageText}" />
+                            </Border>
+                        </StackPanel>
+                        <StackPanel
+                            HorizontalAlignment="Right"
+                            DockPanel.Dock="Right"
+                            Orientation="Horizontal"
+                            Spacing="16">
+                            <TextBlock Classes="CfstCaption" Text="{Binding ElapsedText, StringFormat='已耗时 {0}'}" />
+                            <TextBlock Classes="CfstCaption" Text="{Binding RemainingBudgetText, StringFormat='剩余预算 {0}'}" />
+                        </StackPanel>
+                    </DockPanel>
+
+                    <UniformGrid Columns="4" Rows="1">
+                        <Border Margin="0,0,6,0" Classes="StepPill" Classes.Reached="{Binding IsStep1Reached}">
+                            <TextBlock FontSize="12" Text="1. CFST 初筛" />
+                        </Border>
+                        <Border Margin="3,0" Classes="StepPill" Classes.Reached="{Binding IsStep2Reached}">
+                            <TextBlock FontSize="12" Text="2. TLS 校验" />
+                        </Border>
+                        <Border Margin="3,0" Classes="StepPill" Classes.Reached="{Binding IsStep3Reached}">
+                            <TextBlock FontSize="12" Text="3. 代理实测" />
+                        </Border>
+                        <Border Margin="6,0,0,0" Classes="StepPill" Classes.Reached="{Binding IsStep4Reached}">
+                            <TextBlock FontSize="12" Text="4. 综合排名" />
+                        </Border>
+                    </UniformGrid>
+
+                    <ProgressBar
+                        Height="8"
+                        IsIndeterminate="{Binding IsRunning}"
+                        Maximum="100"
+                        Minimum="0"
+                        Value="{Binding ProgressPercentage}" />
+
+                    <DockPanel>
+                        <TextBlock
+                            Classes="CfstCaption"
+                            DockPanel.Dock="Left"
+                            Text="{Binding ProgressCounterText}" />
+                        <TextBlock
+                            Classes="CfstCaption"
+                            DockPanel.Dock="Right"
+                            Text="{Binding ActiveDownloadSourceText, StringFormat='下载源：{0}'}" />
+                    </DockPanel>
+                </StackPanel>
+            </Border>
+
+            <!-- Recommendation Banner -->
+            <Border
+                Classes="CfstBanner OptBanner"
+                Classes.Danger="{Binding IsBannerDanger}"
+                Classes.Info="{Binding IsBannerInfo}"
+                Classes.Success="{Binding IsBannerSuccess}"
+                Classes.Warning="{Binding IsBannerWarning}"
+                IsVisible="{Binding HasRecommendationBanner}">
+                <StackPanel Spacing="4">
+                    <TextBlock
+                        FontSize="14"
+                        FontWeight="SemiBold"
+                        Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                        Text="{Binding RecommendationTitle}" />
+                    <TextBlock
+                        Foreground="{DynamicResource CfstTextSecondaryBrush}"
+                        Text="{Binding RecommendationDetail}"
+                        TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Domain Baseline vs Current Line Reference Cards -->
+            <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
+                <Border Grid.Column="0" Classes="CfstCardCompact">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="CfstCaption" Text="参考基准 · 域名基线" />
+                        <TextBlock
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                            Text="{Binding DomainBaselineAddress}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            FontSize="12.5"
+                            Foreground="{DynamicResource CfstTextSecondaryBrush}"
+                            Text="{Binding DomainBaselineMetricText}" />
+                        <TextBlock
+                            FontSize="11.5"
+                            Foreground="{DynamicResource CfstTextMutedBrush}"
+                            Text="{Binding DomainBaselineStatusText}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <Border Grid.Column="2" Classes="CfstCardCompact">
+                    <StackPanel Spacing="4">
+                        <TextBlock Classes="CfstCaption" Text="参考基准 · 当前可比线路" />
+                        <TextBlock
+                            FontSize="15"
+                            FontWeight="SemiBold"
+                            Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                            Text="{Binding CurrentLineAddress}"
+                            TextTrimming="CharacterEllipsis" />
+                        <TextBlock
+                            FontSize="12.5"
+                            Foreground="{DynamicResource CfstTextSecondaryBrush}"
+                            Text="{Binding CurrentLineMetricText}" />
+                        <TextBlock
+                            FontSize="11.5"
+                            Foreground="{DynamicResource CfstTextMutedBrush}"
+                            Text="{Binding CurrentLineStatusText}"
+                            TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+
+            <!-- Candidate & Reference Lines Table -->
+            <Border Padding="12" Classes="CfstCard">
+                <StackPanel Spacing="10">
+                    <DockPanel>
+                        <TextBlock
+                            Classes="CfstSectionTitle"
+                            DockPanel.Dock="Left"
+                            Text="线路实测结果与排名（两轮 4 MiB 交替采样）" />
+                        <TextBlock
+                            Classes="CfstCaption"
+                            DockPanel.Dock="Right"
+                            Text="90% 吞吐门槛内优先低平均 TTFB" />
+                    </DockPanel>
+
+                    <DataGrid
+                        MinHeight="220"
+                        MaxHeight="360"
+                        AutoGenerateColumns="False"
+                        CanUserResizeColumns="True"
+                        GridLinesVisibility="Horizontal"
+                        HeadersVisibility="Column"
+                        IsReadOnly="True"
+                        ItemsSource="{Binding Lines}"
+                        SelectedItem="{Binding SelectedLine}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn
+                                Width="58"
+                                Binding="{Binding RankText}"
+                                Header="排名" />
+                            <DataGridTextColumn
+                                Width="116"
+                                Binding="{Binding RoleText}"
+                                Header="角色" />
+                            <DataGridTextColumn
+                                Width="140"
+                                Binding="{Binding Address}"
+                                Header="地址" />
+                            <DataGridTextColumn
+                                Width="124"
+                                Binding="{Binding CidrText}"
+                                Header="所属 CIDR" />
+                            <DataGridTextColumn
+                                Width="105"
+                                Binding="{Binding ThroughputText}"
+                                Header="综合吞吐" />
+                            <DataGridTextColumn
+                                Width="90"
+                                Binding="{Binding AvgTtfbText}"
+                                Header="平均 TTFB" />
+                            <DataGridTextColumn
+                                Width="210"
+                                Binding="{Binding Sample1Text}"
+                                Header="第 1 次样本" />
+                            <DataGridTextColumn
+                                Width="210"
+                                Binding="{Binding Sample2Text}"
+                                Header="第 2 次样本" />
+                            <DataGridTextColumn
+                                Width="*"
+                                MinWidth="150"
+                                Binding="{Binding DiagnosticText}"
+                                Header="状态 / 诊断说明" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <!-- Narrow-window & detail inspector strip for selected line -->
+                    <Border
+                        Padding="10"
+                        Background="{DynamicResource CfstSurfaceCardAltBrush}"
+                        CornerRadius="8"
+                        IsVisible="{Binding SelectedLine, Converter={x:Static ObjectConverters.IsNotNull}}">
+                        <StackPanel Spacing="4">
+                            <TextBlock
+                                FontSize="12.5"
+                                FontWeight="SemiBold"
+                                Foreground="{DynamicResource CfstTextPrimaryBrush}"
+                                Text="{Binding SelectedLine.Address, StringFormat='选中线路详情：{0}'}" />
+                            <TextBlock
+                                Classes="CfstCaption"
+                                Text="{Binding SelectedLine.Sample1Text, StringFormat='样本 1：{0}'}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Classes="CfstCaption"
+                                Text="{Binding SelectedLine.Sample2Text, StringFormat='样本 2：{0}'}"
+                                TextWrapping="Wrap" />
+                            <TextBlock
+                                Classes="CfstCaption"
+                                Text="{Binding SelectedLine.DiagnosticText, StringFormat='诊断结论：{0}'}"
+                                TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>
