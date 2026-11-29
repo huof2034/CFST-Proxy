@@ -265,6 +265,7 @@ public sealed class CfstOptimizationService : ICfOptimizationService
             snapshot = next with
             {
                 Elapsed = elapsed,
+                LastActiveStage = active ? next.Stage : snapshot.LastActiveStage,
                 RemainingBudget = active ? _runBudget - TimeSpan.FromTicks(Math.Min(elapsed.Ticks, _runBudget.Ticks)) : null
             };
             Volatile.Write(ref _snapshot, snapshot);

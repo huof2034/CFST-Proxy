@@ -1,9 +1,21 @@
 using ServiceLib.Cfst;
+using ServiceLib.Cfst.Preview;
 
 namespace ServiceLib.Tests.Cfst;
 
 public sealed class CfstRuntimeTests
 {
+    [Test]
+    public async Task CancelDuringScreeningKeepsScreeningAsLastActiveStage()
+    {
+        var service = new PreviewCfOptimizationService();
+        service.Show(CfRunStage.Screening);
+        await service.CancelAsync(service.Snapshot!.RunId);
+
+        await service.Snapshot!.Stage.Should().BeEqualTo(CfRunStage.Canceled);
+        await service.Snapshot.LastActiveStage.Should().BeEqualTo(CfRunStage.Screening);
+    }
+
     [Test]
     public async Task CurrentIpCandidateSharesSamplesAndPreservesBothRoles()
     {

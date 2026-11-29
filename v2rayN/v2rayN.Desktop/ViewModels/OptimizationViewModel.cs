@@ -359,14 +359,15 @@ public partial class OptimizationViewModel : MyReactiveObject
             or CfRunStage.VerifyingTls
             or CfRunStage.MeasuringProxy;
 
-        StepIndex = snapshot.Stage switch
+        var progressStage = snapshot.Stage == CfRunStage.Completed ? snapshot.Stage : snapshot.LastActiveStage;
+        StepIndex = progressStage switch
         {
             CfRunStage.Queued => 0,
             CfRunStage.Screening => 1,
             CfRunStage.VerifyingTls => 2,
             CfRunStage.MeasuringProxy => 3,
             CfRunStage.Completed => 4,
-            _ => 3
+            _ => 0
         };
 
         ProgressCounterText = snapshot.PlannedSamples > 0
@@ -477,7 +478,12 @@ public partial class OptimizationViewModel : MyReactiveObject
             RecommendationTitle = snapshot.Stage switch
             {
                 CfRunStage.Canceled => "优选测速已取消",
-                CfRunStage.TimedOut => "优选测速达到总时间上限",
+                CfRunStage.TimedOut => snapshot.Issue?.ResourceKey switch
+                {
+                    "CfstScreeningTimedOut" => "CFST 初筛超时",
+                    "CfstTlsTimedOut" => "TLS 校验超时",
+                    _ => "优选测速达到总时间上限"
+                },
                 CfRunStage.BlockedByTun => "优选测速受 TUN 路由阻塞",
                 _ => "优选测速未能完成"
             };

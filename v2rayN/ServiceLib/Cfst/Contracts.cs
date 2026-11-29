@@ -155,7 +155,10 @@ public sealed record CfRunSnapshot(
     CfRecommendationState? Recommendation = null,
     string? PreferredAddress = null,
     bool CanAddPreferred = false,
-    CfstIssue? Issue = null);
+    CfstIssue? Issue = null)
+{
+    public CfRunStage LastActiveStage { get; init; } = CfRunStage.Queued;
+}
 
 public sealed record CfAddResult(CfAddStatus Status, string? ProfileId = null, CfstIssue? Issue = null);
 

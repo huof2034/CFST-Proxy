@@ -27,7 +27,7 @@ internal static class CfstScreening
         }
 
         await using var process = CfstChildProcess.Start(executable, directory,
-            "-dd", "-tp", port.ToString(CultureInfo.InvariantCulture), "-n", "48",
+            "-dd", "-p", "0", "-tp", port.ToString(CultureInfo.InvariantCulture), "-n", "48",
             "-t", "3", "-tlr", "0.67", "-tl", "1500", "-f", input, "-o", output);
         await process.Process.WaitForExitAsync(token);
         if (process.Process.ExitCode != 0)

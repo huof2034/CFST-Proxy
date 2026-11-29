@@ -20,6 +20,7 @@ internal sealed class CfstChildProcess : IAsyncDisposable
             WorkingDirectory = directory,
             UseShellExecute = false,
             CreateNoWindow = true,
+            RedirectStandardInput = true,
             RedirectStandardError = true,
             RedirectStandardOutput = true
         };
@@ -37,6 +38,7 @@ internal sealed class CfstChildProcess : IAsyncDisposable
         try
         {
             process.Start();
+            process.StandardInput.Close();
             process.BeginOutputReadLine();
             process.BeginErrorReadLine();
             if (OperatingSystem.IsWindows())

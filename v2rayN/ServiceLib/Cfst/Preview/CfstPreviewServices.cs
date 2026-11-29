@@ -168,6 +168,7 @@ public sealed class PreviewCfOptimizationService : ICfOptimizationService
         Update(run with
         {
             Stage = stage,
+            LastActiveStage = active ? stage : proxySample ? CfRunStage.MeasuringProxy : run.LastActiveStage,
             Elapsed = proxySample ? TimeSpan.FromSeconds(92) : TimeSpan.FromSeconds(18),
             RemainingBudget = active ? TimeSpan.FromSeconds(proxySample ? 208 : 282) : null,
             Lines = proxySample ? [UnfinishedLine()] : [],
