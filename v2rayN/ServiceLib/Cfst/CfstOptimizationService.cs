@@ -55,20 +55,28 @@ public sealed class CfstOptimizationService : ICfOptimizationService
         var comparableCurrent = current?.ConfigType == EConfigType.VLESS && IPAddress.TryParse(current.Address, out var ip) &&
             ip.AddressFamily == AddressFamily.InterNetwork && GetConnectionKey(config, current, template.Address) == key
             ? ip.ToString() : null;
-        var run = new Run(template, key);
-        var first = new CfRunSnapshot(run.Id, template.IndexId, CfRunStage.Queued, source, 0, 0, 0, TimeSpan.Zero, _runBudget, []);
-        lock (_gate)
+        await _profileWrites.WaitAsync(cancellationToken);
+        try
         {
-            if (_run is { Work.IsCompleted: false })
+            lock (_gate)
             {
-                run.Cancellation.Dispose();
-                return new(null, new("CfstRunAlreadyActive"));
+                if (_run is { Work.IsCompleted: false })
+                {
+                    return new(null, new("CfstRunAlreadyActive"));
+                }
+                var run = new Run(template, key);
+                var first = new CfRunSnapshot(run.Id, template.IndexId, CfRunStage.Queued, source,
+                    0, 0, 0, TimeSpan.Zero, _runBudget, []);
+                _run = run;
+                Volatile.Write(ref _snapshot, first);
+                run.Work = Task.Run(() => MeasureAsync(run, first, config, comparableCurrent, download));
+                return new(run.Id);
             }
-            _run = run;
-            Volatile.Write(ref _snapshot, first);
-            run.Work = Task.Run(() => MeasureAsync(run, first, config, comparableCurrent, download));
         }
-        return new(run.Id);
+        finally
+        {
+            _profileWrites.Release();
+        }
     }
 
     public async Task CancelAsync(Guid runId, CancellationToken cancellationToken = default)
@@ -88,7 +96,13 @@ public sealed class CfstOptimizationService : ICfOptimizationService
         }
     }
 
-    public async Task<CfAddResult> AddPreferredAsync(Guid runId, CancellationToken cancellationToken = default)
+    public Task<CfAddResult> AddPreferredAsync(Guid runId, CancellationToken cancellationToken = default)
+        => AddNodeAsync(runId, null, cancellationToken);
+
+    public Task<CfAddResult> AddCandidateAsync(Guid runId, string address, CancellationToken cancellationToken = default)
+        => AddNodeAsync(runId, address ?? string.Empty, cancellationToken);
+
+    private async Task<CfAddResult> AddNodeAsync(Guid runId, string? candidateAddress, CancellationToken cancellationToken)
     {
         await _profileWrites.WaitAsync(cancellationToken);
         try
@@ -104,10 +118,16 @@ public sealed class CfstOptimizationService : ICfOptimizationService
             {
                 return new(CfAddStatus.StaleRun);
             }
-            if (!completed.CanAddPreferred || completed.PreferredAddress is not { } address)
+            if (candidateAddress is null && (!completed.CanAddPreferred || completed.PreferredAddress is null))
             {
                 return new(CfAddStatus.NoPreferred);
             }
+            if (candidateAddress is not null && (completed.Stage != CfRunStage.Completed ||
+                !completed.Lines.Any(line => line.CanImportCandidate && line.Address == candidateAddress)))
+            {
+                return new(CfAddStatus.CandidateUnavailable);
+            }
+            var address = candidateAddress ?? completed.PreferredAddress!;
 
             var savedTemplate = await AppManager.Instance.GetProfileItem(run.Template.IndexId);
             if (GetTemplateIssue(savedTemplate) is not null || savedTemplate!.Address != run.Template.Address ||
@@ -121,6 +141,10 @@ public sealed class CfstOptimizationService : ICfOptimizationService
                 .Where(profile => profile.ConfigType == EConfigType.VLESS &&
                     IPAddress.TryParse(profile.Address, out var existingIp) && sameAddress.Equals(existingIp))
                 .FirstOrDefault(profile => GetConnectionKey(Config, profile, run.Template.Address) == run.Key);
+            if (Snapshot?.RunId != runId)
+            {
+                return new(CfAddStatus.StaleRun);
+            }
             if (existing is not null)
             {
                 return new(CfAddStatus.AlreadyExists, existing.IndexId);

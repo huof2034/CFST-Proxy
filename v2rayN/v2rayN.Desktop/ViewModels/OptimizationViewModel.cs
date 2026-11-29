@@ -78,6 +78,8 @@ public partial class OptimizationViewModel : MyReactiveObject
     private readonly ICfOptimizationService _service;
     private readonly Func<string, string?, bool, Task> _onPreferredAdded;
     private Guid? _currentRunId;
+    private string? _addedAddress;
+    private bool _alreadyExists;
 
     public ObservableCollection<CfTemplateItemViewModel> Templates { get; } = [];
     public ObservableCollection<CfDownloadSourceChoice> DownloadSources { get; } =
@@ -127,6 +129,7 @@ public partial class OptimizationViewModel : MyReactiveObject
     [Reactive] public partial string AddFeedbackText { get; set; }
     [Reactive] public partial string? AddedProfileId { get; set; }
     [Reactive] public partial bool CanLocateAddedProfile { get; set; }
+    [Reactive] public partial string? CandidateAddError { get; set; }
 
     [Reactive] public partial CfLineItemViewModel? SelectedLine { get; set; }
 
@@ -144,6 +147,7 @@ public partial class OptimizationViewModel : MyReactiveObject
     public ReactiveCommand<RxVoid, RxVoid> StartCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> CancelCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> AddPreferredCmd { get; }
+    public ReactiveCommand<RxVoid, RxVoid> AddCandidateCmd { get; }
     public ReactiveCommand<RxVoid, RxVoid> LocateAddedNodeCmd { get; }
 
     public OptimizationViewModel(
@@ -182,12 +186,16 @@ public partial class OptimizationViewModel : MyReactiveObject
         ReloadTemplatesCmd = ReactiveCommand.CreateFromTask(LoadTemplatesAsync);
         StartCmd = ReactiveCommand.CreateFromTask(StartAsync);
         CancelCmd = ReactiveCommand.CreateFromTask(CancelAsync);
-        AddPreferredCmd = ReactiveCommand.CreateFromTask(AddPreferredAsync);
+        AddPreferredCmd = ReactiveCommand.CreateFromTask(() => AddNodeAsync(null));
+        AddCandidateCmd = ReactiveCommand.CreateFromTask(
+            () => SelectedLine is { Snapshot.CanImportCandidate: true } line ? AddNodeAsync(line.Address) : Task.CompletedTask,
+            this.WhenAnyValue(x => x.CurrentStage, x => x.SelectedLine, x => x.IsBusyAction,
+                (stage, line, busy) => stage == CfRunStage.Completed && line?.Snapshot.CanImportCandidate == true && !busy));
         LocateAddedNodeCmd = ReactiveCommand.CreateFromTask(async () =>
         {
             if (!string.IsNullOrEmpty(AddedProfileId))
             {
-                await _onPreferredAdded(AddedProfileId, _service.Snapshot?.PreferredAddress, false);
+                await _onPreferredAdded(AddedProfileId, _addedAddress, _alreadyExists);
             }
         });
 
@@ -247,6 +255,7 @@ public partial class OptimizationViewModel : MyReactiveObject
         HasAddFeedback = false;
         AddedProfileId = null;
         CanLocateAddedProfile = false;
+        CandidateAddError = null;
 
         try
         {
@@ -291,10 +300,9 @@ public partial class OptimizationViewModel : MyReactiveObject
         }
     }
 
-    private async Task AddPreferredAsync()
+    private async Task AddNodeAsync(string? candidateAddress)
     {
-        var runId = _currentRunId ?? _service.Snapshot?.RunId;
-        if (runId is null)
+        if (IsBusyAction || _currentRunId is not { } runId)
         {
             return;
         }
@@ -302,31 +310,41 @@ public partial class OptimizationViewModel : MyReactiveObject
         IsBusyAction = true;
         try
         {
-            var result = await _service.AddPreferredAsync(runId.Value);
-            var issueText = CfstLocalizer.Resolve(result.Issue);
-
-            switch (result.Status)
+            CandidateAddError = null;
+            var address = candidateAddress ?? _service.Snapshot?.PreferredAddress;
+            var result = candidateAddress is null
+                ? await _service.AddPreferredAsync(runId)
+                : await _service.AddCandidateAsync(runId, candidateAddress);
+            if (result.Status is CfAddStatus.Added or CfAddStatus.AlreadyExists && result.ProfileId is { } profileId)
             {
-                case CfAddStatus.Added:
-                    SetAddFeedback($"已添加首选节点（{ _service.Snapshot?.PreferredAddress ?? result.ProfileId }）到本地节点列表。", result.ProfileId);
-                    if (!string.IsNullOrEmpty(result.ProfileId))
-                    {
-                        await _onPreferredAdded(result.ProfileId, _service.Snapshot?.PreferredAddress, false);
-                    }
-                    break;
-                case CfAddStatus.AlreadyExists:
-                    SetAddFeedback($"该优选节点已存在（{ _service.Snapshot?.PreferredAddress ?? result.ProfileId }），未重复写入。", result.ProfileId);
-                    break;
-                case CfAddStatus.NoPreferred:
-                    SetAddFeedback(string.IsNullOrEmpty(issueText) ? CfstLocalizer.ResolveKey("CfstNoPreferred") : issueText, null);
-                    break;
-                case CfAddStatus.StaleRun:
-                    SetAddFeedback(string.IsNullOrEmpty(issueText) ? CfstLocalizer.ResolveKey("CfstRunStale") : issueText, null);
-                    CanAddPreferred = false;
-                    break;
-                case CfAddStatus.SaveFailed:
-                    SetAddFeedback(string.IsNullOrEmpty(issueText) ? CfstLocalizer.ResolveKey("CfstSaveFailed") : issueText, null);
-                    break;
+                _addedAddress = address;
+                _alreadyExists = result.Status == CfAddStatus.AlreadyExists;
+                SetAddFeedback(_alreadyExists ? $"节点已存在（{address}）。" : $"已导入节点（{address}）。", profileId);
+                if (!_alreadyExists || candidateAddress is not null)
+                {
+                    await _onPreferredAdded(profileId, address, _alreadyExists);
+                }
+                return;
+            }
+
+            var message = CfstLocalizer.ResolveKey(result.Issue?.ResourceKey ?? (result.Status switch
+            {
+                CfAddStatus.NoPreferred => "CfstNoPreferred",
+                CfAddStatus.CandidateUnavailable => "CfstCandidateUnavailable",
+                CfAddStatus.StaleRun => "CfstRunStale",
+                _ => "CfstSaveFailed"
+            }));
+            if (candidateAddress is not null)
+            {
+                CandidateAddError = message;
+            }
+            else
+            {
+                SetAddFeedback(message, null);
+            }
+            if (result.Status == CfAddStatus.StaleRun)
+            {
+                CanAddPreferred = false;
             }
         }
         finally

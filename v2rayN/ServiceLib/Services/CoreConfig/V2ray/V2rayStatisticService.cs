@@ -4,7 +4,7 @@ public partial class CoreConfigV2rayService
 {
     private void GenStatistic()
     {
-        if (_config.GuiItem.EnableStatistics || _config.GuiItem.DisplayRealTimeSpeed)
+        if (Cfst.CfstDesktopRuntime.ShouldCollectTraffic(_config))
         {
             Metrics4Ray metricsObj = new();
             Policy4Ray policyObj = new();

@@ -17,6 +17,7 @@ public static class CfstDesktopRuntime
     internal static bool AllowsFormalProxy => !IsEnabled || OperatingSystem.IsWindows() && Session?.AllowsFormalProxy == true;
     internal static bool IsTunActive => OperatingSystem.IsWindows() && Session?.Snapshot.IsTunActive == true;
     internal static string? ConnectedProfileId => OperatingSystem.IsWindows() ? Session?.Snapshot.ConnectedProfile?.Id : null;
+    internal static bool ShouldCollectTraffic(Config config) => IsEnabled || config.GuiItem.EnableStatistics || config.GuiItem.DisplayRealTimeSpeed;
 
     public static (IProxySessionService Session, ICfOptimizationService Optimization) Attach(MainWindowViewModel viewModel)
     {

@@ -102,7 +102,8 @@ public enum CfAddStatus
     AlreadyExists,
     NoPreferred,
     StaleRun,
-    SaveFailed
+    SaveFailed,
+    CandidateUnavailable
 }
 
 public sealed record CfTemplateOption(
@@ -139,7 +140,10 @@ public sealed record CfLineSnapshot(
     double? ThroughputBytesPerSecond = null,
     TimeSpan? AverageFirstByteTime = null,
     int? Rank = null,
-    CfstIssue? Issue = null);
+    CfstIssue? Issue = null)
+{
+    public bool CanImportCandidate => Rank.HasValue && Roles.HasFlag(CfLineRole.Candidate);
+}
 
 public sealed record CfRunSnapshot(
     Guid RunId,
@@ -173,4 +177,5 @@ public interface ICfOptimizationService
     Task<CfStartResult> StartAsync(CfOptimizationRequest request, CancellationToken cancellationToken = default);
     Task CancelAsync(Guid runId, CancellationToken cancellationToken = default);
     Task<CfAddResult> AddPreferredAsync(Guid runId, CancellationToken cancellationToken = default);
+    Task<CfAddResult> AddCandidateAsync(Guid runId, string address, CancellationToken cancellationToken = default);
 }

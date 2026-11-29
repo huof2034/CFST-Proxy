@@ -7,6 +7,10 @@ public class ServerSpeedItem : ServerStatItem
 
     public long ProxyDown { get; set; }
 
+    public long ProxyUpBytes { get; set; }
+
+    public long ProxyDownBytes { get; set; }
+
     public long DirectUp { get; set; }
 
     public long DirectDown { get; set; }

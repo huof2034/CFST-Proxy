@@ -313,7 +313,7 @@
                             Text="线路排名" />
                         <TextBlock
                             Classes="CfstCaption"
-                            Text="选中线路可查看两轮样本和诊断。" TextWrapping="Wrap" />
+                            Text="选中线路查看测速详情。通过两轮实测的候选 IP 可以导入。" TextWrapping="Wrap" />
                     </StackPanel>
 
                     <DataGrid
@@ -376,6 +376,18 @@
                             <TextBlock
                                 Classes="CfstCaption"
                                 Text="{Binding SelectedLine.DiagnosticText, StringFormat='诊断结论：{0}'}"
+                                TextWrapping="Wrap" />
+                            <Button
+                                Margin="0,4,0,0"
+                                HorizontalAlignment="Left"
+                                Classes="CfstPrimary"
+                                Command="{Binding AddCandidateCmd}"
+                                Content="导入为新节点"
+                                IsVisible="{Binding SelectedLine.Snapshot.CanImportCandidate}" />
+                            <TextBlock
+                                Classes="CfstCaption"
+                                IsVisible="{Binding CandidateAddError, Converter={x:Static StringConverters.IsNotNullOrEmpty}}"
+                                Text="{Binding CandidateAddError}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>

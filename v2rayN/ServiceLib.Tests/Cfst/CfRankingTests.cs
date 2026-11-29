@@ -72,6 +72,26 @@ public sealed class CfRankingTests
         await (await service.AddPreferredAsync(runId)).Status.Should().BeEqualTo(CfAddStatus.AlreadyExists);
     }
 
+    [Test]
+    public async Task CandidateCanBeImportedWhenCurrentLineWins()
+    {
+        var service = new PreviewCfOptimizationService();
+        service.Show(CfRunStage.Completed, CfRecommendationState.CurrentLinePreferred);
+        var run = service.Snapshot!;
+        var candidates = run.Lines.Where(line => line.CanImportCandidate).ToArray();
+
+        await run.CanAddPreferred.Should().BeFalse();
+        await candidates.Length.Should().BeEqualTo(2);
+        var selected = candidates.OrderByDescending(line => line.Rank).First();
+        await (await service.AddCandidateAsync(run.RunId, selected.Address)).Status.Should().BeEqualTo(CfAddStatus.Added);
+        await (await service.AddCandidateAsync(run.RunId, selected.Address)).Status.Should().BeEqualTo(CfAddStatus.AlreadyExists);
+        await (await service.AddCandidateAsync(run.RunId, "example.com")).Status.Should().BeEqualTo(CfAddStatus.CandidateUnavailable);
+        await (await service.AddCandidateAsync(Guid.NewGuid(), selected.Address)).Status.Should().BeEqualTo(CfAddStatus.StaleRun);
+
+        service.Show(CfRunStage.Completed, CfRecommendationState.NoEligibleCandidate);
+        await (await service.AddCandidateAsync(run.RunId, selected.Address)).Status.Should().BeEqualTo(CfAddStatus.CandidateUnavailable);
+    }
+
     private static CfRunSnapshot Rank(params CfLineSnapshot[] lines)
         => CfRanking.Complete(new(Guid.NewGuid(), "test-template", CfRunStage.MeasuringProxy, CfDownloadSourceKind.Cloudflare,
             lines.Length * 2, lines.Length * 2, lines.Length * 2, TimeSpan.Zero, null, lines));

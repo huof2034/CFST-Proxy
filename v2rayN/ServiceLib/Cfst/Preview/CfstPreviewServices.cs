@@ -96,7 +96,6 @@ public sealed class PreviewProxySessionService : IProxySessionService
 public sealed class PreviewCfOptimizationService : ICfOptimizationService
 {
     private const string TemplateId = "preview-template";
-    private const string PreferredProfileId = "preview-preferred";
     private static readonly IReadOnlyList<CfTemplateOption> Templates =
     [
         new(TemplateId, "北京 · 域名线路", "example.com", 443, true),
@@ -104,7 +103,7 @@ public sealed class PreviewCfOptimizationService : ICfOptimizationService
         new("preview-current", "北京 · 当前 IP", "192.0.2.10", 443, false, new("CfstTemplateRequiresDomain"))
     ];
 
-    private bool _hasAdded;
+    private readonly HashSet<string> _addedAddresses = new(StringComparer.Ordinal);
     public CfRunSnapshot? Snapshot { get; private set; }
     public event Action<CfRunSnapshot>? SnapshotChanged;
 
@@ -148,9 +147,19 @@ public sealed class PreviewCfOptimizationService : ICfOptimizationService
         if (!run.CanAddPreferred)
             return Task.FromResult(new CfAddResult(CfAddStatus.NoPreferred));
 
-        var status = _hasAdded ? CfAddStatus.AlreadyExists : CfAddStatus.Added;
-        _hasAdded = true;
-        return Task.FromResult(new CfAddResult(status, PreferredProfileId));
+        return AddCandidateAsync(runId, run.PreferredAddress!, cancellationToken);
+    }
+
+    public Task<CfAddResult> AddCandidateAsync(Guid runId, string address, CancellationToken cancellationToken = default)
+    {
+        cancellationToken.ThrowIfCancellationRequested();
+        if (Snapshot is not { } run || run.RunId != runId)
+            return Task.FromResult(new CfAddResult(CfAddStatus.StaleRun));
+        if (run.Stage != CfRunStage.Completed || !run.Lines.Any(line => line.CanImportCandidate && line.Address == address))
+            return Task.FromResult(new CfAddResult(CfAddStatus.CandidateUnavailable));
+
+        var status = _addedAddresses.Add(address) ? CfAddStatus.Added : CfAddStatus.AlreadyExists;
+        return Task.FromResult(new CfAddResult(status, $"preview-{address}"));
     }
 
     public void Show(CfRunStage stage, CfRecommendationState recommendation = CfRecommendationState.CandidatePreferred)
@@ -203,13 +212,16 @@ public sealed class PreviewCfOptimizationService : ICfOptimizationService
             ? FailedLine(CfLineRole.DomainBaseline, "example.com", null)
             : Line(CfLineRole.DomainBaseline, "example.com", null, 2_200,
                 state == CfRecommendationState.DomainBaselinePreferred ? 175 : 380);
-        CfLineSnapshot[] lines = [domain, current, candidate];
+        var backup = noCandidate
+            ? FailedLine(CfLineRole.Candidate, "203.0.113.28", "203.0.113.0/24")
+            : Line(CfLineRole.Candidate, "203.0.113.28", "203.0.113.0/24", 2_500, 325);
+        CfLineSnapshot[] lines = [domain, current, candidate, backup];
 
         return CfRanking.Complete(run with
         {
             Stage = CfRunStage.Completed,
-            CompletedSamples = 6,
-            PlannedSamples = 6,
+            CompletedSamples = lines.Length * 2,
+            PlannedSamples = lines.Length * 2,
             SuccessfulSamples = lines.SelectMany(line => line.Samples).Count(sample => sample.Status == CfSampleStatus.Completed),
             Elapsed = TimeSpan.FromSeconds(193),
             RemainingBudget = null,

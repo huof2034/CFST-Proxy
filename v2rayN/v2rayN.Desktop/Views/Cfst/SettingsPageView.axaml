@@ -101,8 +101,8 @@
                                         <CheckBox Margin="0,0,20,6" Content="关闭主窗口最小化到托盘" IsChecked="{Binding HideToTrayWhenClose}" />
                                         <CheckBox Margin="0,0,20,6" Content="启动时自动隐藏窗口" IsChecked="{Binding AutoHideStartup}" />
                                         <CheckBox Margin="0,0,20,6" Content="开机自动启动（CFST Proxy 独立标识）" IsChecked="{Binding AutoRun}" />
-                                        <CheckBox Margin="0,0,20,6" Content="显示实时速率" IsChecked="{Binding DisplayRealTimeSpeed}" />
-                                        <CheckBox Margin="0,0,20,6" Content="启用流量统计" IsChecked="{Binding EnableStatistics}" />
+                                        <CheckBox Margin="0,0,20,6" Content="状态栏显示实时速率" IsChecked="{Binding DisplayRealTimeSpeed}" />
+                                        <CheckBox Margin="0,0,20,6" Content="节点列表显示流量统计" IsChecked="{Binding EnableStatistics}" />
                                     </WrapPanel>
                             </StackPanel>
                         </Border>

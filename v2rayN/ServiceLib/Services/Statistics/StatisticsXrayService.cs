@@ -3,6 +3,10 @@ namespace ServiceLib.Services.Statistics;
 public class StatisticsXrayService
 {
     private const long linkBase = 1024;
+    private static readonly HttpClient MetricsClient = new(new SocketsHttpHandler { UseProxy = false })
+    {
+        Timeout = TimeSpan.FromSeconds(3)
+    };
     private ServerSpeedItem _serverSpeedItem = new();
     private readonly Config _config;
     private CancellationTokenSource? _cts;
@@ -48,12 +52,9 @@ public class StatisticsXrayService
                     continue;
                 }
 
-                var result = await HttpClientHelper.Instance.TryGetAsync(Url, token);
-                if (result != null)
-                {
-                    var server = ParseOutput(result) ?? new ServerSpeedItem();
-                    await _updateFunc!.Invoke(server);
-                }
+                var result = await MetricsClient.GetStringAsync(Url, token);
+                var server = ParseOutput(result) ?? new ServerSpeedItem();
+                await _updateFunc!.Invoke(server);
             }
             catch (OperationCanceledException) when (token.IsCancellationRequested)
             {
@@ -88,28 +89,30 @@ public class StatisticsXrayService
 
                 if (key.StartsWith(Global.ProxyTag))
                 {
-                    server.ProxyUp += state.uplink / linkBase;
-                    server.ProxyDown += state.downlink / linkBase;
+                    server.ProxyUp += state.uplink;
+                    server.ProxyDown += state.downlink;
                 }
                 else if (key == Global.DirectTag)
                 {
-                    server.DirectUp = state.uplink / linkBase;
-                    server.DirectDown = state.downlink / linkBase;
+                    server.DirectUp = state.uplink;
+                    server.DirectDown = state.downlink;
                 }
             }
 
-            if (server.DirectDown < _serverSpeedItem.DirectDown || server.ProxyDown < _serverSpeedItem.ProxyDown)
+            if (server.DirectDown < _serverSpeedItem.DirectDown || server.ProxyDown < _serverSpeedItem.ProxyDown ||
+                server.DirectUp < _serverSpeedItem.DirectUp || server.ProxyUp < _serverSpeedItem.ProxyUp)
             {
                 _serverSpeedItem = new();
-                return null;
             }
 
             ServerSpeedItem curItem = new()
             {
-                ProxyUp = server.ProxyUp - _serverSpeedItem.ProxyUp,
-                ProxyDown = server.ProxyDown - _serverSpeedItem.ProxyDown,
-                DirectUp = server.DirectUp - _serverSpeedItem.DirectUp,
-                DirectDown = server.DirectDown - _serverSpeedItem.DirectDown,
+                ProxyUp = server.ProxyUp / linkBase - _serverSpeedItem.ProxyUp / linkBase,
+                ProxyDown = server.ProxyDown / linkBase - _serverSpeedItem.ProxyDown / linkBase,
+                ProxyUpBytes = server.ProxyUp - _serverSpeedItem.ProxyUp,
+                ProxyDownBytes = server.ProxyDown - _serverSpeedItem.ProxyDown,
+                DirectUp = server.DirectUp / linkBase - _serverSpeedItem.DirectUp / linkBase,
+                DirectDown = server.DirectDown / linkBase - _serverSpeedItem.DirectDown / linkBase,
             };
             _serverSpeedItem = server;
             return curItem;

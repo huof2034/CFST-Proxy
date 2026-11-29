@@ -318,8 +318,10 @@ public partial class HomeViewModel : MyReactiveObject
                     ?? QuickSelectedProfile;
             }
 
-            UploadRateText = snapshot.Traffic is null ? "0 B/s" : $"{CfstLocalizer.FormatSpeed(snapshot.Traffic.UploadBytesPerSecond)}";
-            DownloadRateText = snapshot.Traffic is null ? "0 B/s" : $"{CfstLocalizer.FormatSpeed(snapshot.Traffic.DownloadBytesPerSecond)}";
+            UploadRateText = snapshot.Traffic is { UploadBytesPerSecond: > 0 } up
+                ? CfstLocalizer.FormatSpeed(up.UploadBytesPerSecond) : "0 B/s";
+            DownloadRateText = snapshot.Traffic is { DownloadBytesPerSecond: > 0 } down
+                ? CfstLocalizer.FormatSpeed(down.DownloadBytesPerSecond) : "0 B/s";
             TotalUploadText = CfstLocalizer.FormatBytes(snapshot.Traffic?.TotalUploadBytes);
             TotalDownloadText = CfstLocalizer.FormatBytes(snapshot.Traffic?.TotalDownloadBytes);
 

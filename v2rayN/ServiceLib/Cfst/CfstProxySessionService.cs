@@ -12,6 +12,7 @@ internal sealed class CfstProxySessionService : IProxySessionService
     private readonly SemaphoreSlim _proxyWrites = new(1, 1);
     private readonly CancellationTokenSource _lifetime = new();
     private readonly IDisposable _statistics;
+    private readonly object _snapshotGate = new();
     private ProxySnapshot _snapshot;
     private CfstWindowsProxyState? _originalProxy;
     private CfstWindowsProxyState? _appliedProxy;
@@ -25,13 +26,19 @@ internal sealed class CfstProxySessionService : IProxySessionService
         _window = window;
         _snapshot = new(ProxySessionState.Disconnected, null, null, null, Config.SystemProxyItem.SysProxyType,
             false, false, Config.TunModeItem.EnableTun, false, false);
-        _statistics = AppEvents.DispatcherStatisticsRequested.AsObservable().Subscribe(speed =>
+        _statistics = AppEvents.DispatcherStatisticsRequested.AsObservable().Subscribe(speed => Publish(current =>
         {
-            if (Snapshot.State == ProxySessionState.Connected)
+            if (current.State != ProxySessionState.Connected || current.ConnectedProfile?.Id != speed.IndexId)
             {
-                Publish(Snapshot with { Traffic = new(speed.ProxyUp, speed.ProxyDown, speed.TotalUp, speed.TotalDown) });
+                return current;
             }
-        });
+            return current with
+            {
+                Traffic = new(speed.ProxyUpBytes, speed.ProxyDownBytes,
+                    (current.Traffic?.TotalUploadBytes ?? 0) + speed.ProxyUpBytes,
+                    (current.Traffic?.TotalDownloadBytes ?? 0) + speed.ProxyDownBytes)
+            };
+        }));
         _ = WatchAsync();
     }
 
@@ -52,11 +59,11 @@ internal sealed class CfstProxySessionService : IProxySessionService
             var issue = GetBlocker(profile, checkPort: true);
             if (issue is not null)
             {
-                Publish(Snapshot with { Issue = issue, CanConnect = false });
+                Publish(current => current with { Issue = issue, CanConnect = false });
                 return new(false, issue);
             }
 
-            Publish(Snapshot with { State = ProxySessionState.Connecting, SelectedProfile = Summary(profile), CanConnect = false, Issue = null });
+            Publish(current => current with { State = ProxySessionState.Connecting, SelectedProfile = Summary(profile), CanConnect = false, Issue = null });
             _armed = true;
             try
             {
@@ -70,7 +77,10 @@ internal sealed class CfstProxySessionService : IProxySessionService
                     return await FailAsync("CfstSystemProxyFailed");
                 }
 
-                Publish(Snapshot with { State = ProxySessionState.Connected, ConnectedProfile = Summary(profile), Issue = null });
+                Publish(current => current with
+                {
+                    State = ProxySessionState.Connected, ConnectedProfile = Summary(profile), Traffic = new(0, 0, 0, 0), Issue = null
+                });
                 return new(true);
             }
             catch (Exception exception)
@@ -91,7 +101,7 @@ internal sealed class CfstProxySessionService : IProxySessionService
         try
         {
             _armed = false;
-            Publish(Snapshot with { State = ProxySessionState.Disconnecting, CanConnect = false });
+            Publish(current => current with { State = ProxySessionState.Disconnecting, CanConnect = false, Traffic = null });
             await _window.WaitForReloadAsync();
             try
             {
@@ -198,7 +208,7 @@ internal sealed class CfstProxySessionService : IProxySessionService
         await ApplySystemProxyAsync(forceDisable: true, null);
         await CoreManager.Instance.CoreStop();
         var issue = new CfstIssue(key);
-        Publish(Snapshot with { State = ProxySessionState.Failed, ConnectedProfile = null, Traffic = null, Issue = issue });
+        Publish(current => current with { State = ProxySessionState.Failed, ConnectedProfile = null, Traffic = null, Issue = issue });
         await RefreshAsync();
         return new(false, issue);
     }
@@ -243,13 +253,13 @@ internal sealed class CfstProxySessionService : IProxySessionService
         var live = CfstWindowsProxyState.Capture();
         var owned = _appliedProxy?.SameAs(live) == true;
         var blocker = state is ProxySessionState.Disconnected or ProxySessionState.Failed ? GetBlocker(profile, checkPort: true) : null;
-        Publish(new(state, Summary(profile),
+        Publish(current => new(state, Summary(profile),
             state == ProxySessionState.Connected ? Summary(CoreManager.Instance.RunningProfile) : null,
-            state == ProxySessionState.Connected ? Snapshot.Traffic : null,
+            state == ProxySessionState.Connected ? current.Traffic : null,
             Config.SystemProxyItem.SysProxyType,
             live.Active, live.Active && !owned, Config.TunModeItem.EnableTun, CoreManager.Instance.IsTunRunning,
             state is (ProxySessionState.Disconnected or ProxySessionState.Failed) && blocker is null,
-            blocker ?? (clearIssue || Snapshot.Issue?.ResourceKey is "CfstOriginalClientRunning" or "CfstPortOccupied" or "CfstNoProfile" ? null : Snapshot.Issue)));
+            blocker ?? (clearIssue || current.Issue?.ResourceKey is "CfstOriginalClientRunning" or "CfstPortOccupied" or "CfstNoProfile" ? null : current.Issue)));
     }
 
     private CfstIssue? GetBlocker(ProfileItem? profile, bool checkPort)
@@ -275,12 +285,17 @@ internal sealed class CfstProxySessionService : IProxySessionService
         return null;
     }
 
-    private void Publish(ProxySnapshot value)
+    private void Publish(Func<ProxySnapshot, ProxySnapshot> update)
     {
-        if (Snapshot != value)
+        lock (_snapshotGate)
         {
-            Volatile.Write(ref _snapshot, value);
-            SnapshotChanged?.Invoke(value);
+            var previous = _snapshot;
+            var value = update(previous);
+            if (previous != value)
+            {
+                Volatile.Write(ref _snapshot, value);
+                SnapshotChanged?.Invoke(value);
+            }
         }
     }
 

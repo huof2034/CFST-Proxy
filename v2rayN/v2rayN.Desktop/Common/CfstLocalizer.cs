@@ -41,6 +41,7 @@ public static class CfstLocalizer
         ["CfstPermissionDenied"] = "当前权限不足，请以管理员身份运行后重试。",
         ["CfstRunStale"] = "当前优选结果已过期（模板变更或数据已刷新），请重新测速。",
         ["CfstNoPreferred"] = "本轮未产生可添加的优胜候选节点。",
+        ["CfstCandidateUnavailable"] = "请选中本轮已通过两次完整实测的候选 IP。",
         ["CfstSaveFailed"] = "保存优选节点失败，请稍后重试。",
         ["CfstTlsVerifyFailed"] = "TLS 证书链或域名校验未通过。",
         ["CfstShortRead"] = "实收字节数不足，未通过完整载荷校验。"
@@ -142,7 +143,7 @@ public static class CfstLocalizer
         CfRecommendationState.DomainBaselinePreferred =>
             "域名基线在本轮实测中排名第一，当前未发现优于默认域名解析的候选 IP。",
         CfRecommendationState.NoEligibleCandidate =>
-            "没有候选线路完整通过两次 4 MiB 实测，已禁用「添加首选节点」。请检查网络、更换模板或切换下载源后重试。",
+            "没有候选线路完整通过两次 4 MiB 实测。请检查网络、更换模板或切换下载源后重试。",
         _ => string.Empty
     };
 

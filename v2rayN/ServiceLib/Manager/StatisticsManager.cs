@@ -19,13 +19,21 @@ public class StatisticsManager
     {
         _config = config;
         _updateFunc = updateFunc;
-        if (config.GuiItem.EnableStatistics || _config.GuiItem.DisplayRealTimeSpeed)
+        if (!Cfst.CfstDesktopRuntime.ShouldCollectTraffic(config))
+        {
+            return;
+        }
+        if (config.GuiItem.EnableStatistics || config.GuiItem.DisplayRealTimeSpeed)
         {
             await InitData();
-
-            _statisticsXray = new StatisticsXrayService(config, UpdateServerStatHandler);
-            _statisticsSingbox = new StatisticsSingboxService(config, UpdateServerStatHandler);
         }
+        else
+        {
+            _lstServerStat = await SQLiteHelper.Instance.TableAsync<ServerStatItem>().ToListAsync();
+        }
+
+        _statisticsXray = new StatisticsXrayService(config, UpdateServerStatHandler);
+        _statisticsSingbox = new StatisticsSingboxService(config, UpdateServerStatHandler);
     }
 
     public void Close()
@@ -99,6 +107,12 @@ public class StatisticsManager
 
     private async Task UpdateServerStatHandler(ServerSpeedItem server)
     {
+        if (Cfst.CfstDesktopRuntime.IsEnabled && !_config.GuiItem.EnableStatistics && !_config.GuiItem.DisplayRealTimeSpeed)
+        {
+            server.IndexId = _config.IndexId;
+            await _updateFunc!.Invoke(server);
+            return;
+        }
         await UpdateServerStat(server);
     }
 
