@@ -2,6 +2,7 @@
     x:Class="v2rayN.Desktop.Views.Cfst.OptimizationView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cfst="clr-namespace:v2rayN.Desktop.Views.Cfst"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -54,21 +55,21 @@
             <!-- Template & Download Source Controls -->
             <Border Classes="CfstCard">
                 <StackPanel Spacing="12">
-                    <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
-                        <StackPanel Grid.Column="0" Spacing="6">
-                            <DockPanel>
+                    <cfst:AdaptiveColumnsPanel MinimumColumnWidth="270">
+                        <StackPanel Spacing="6">
+                            <Grid ColumnDefinitions="*,Auto" ColumnSpacing="8">
                                 <TextBlock
                                     Classes="CfstSectionTitle"
-                                    DockPanel.Dock="Left"
-                                    Text="测速模板（VLESS + WS + TLS）" />
+                                    VerticalAlignment="Center"
+                                    Text="测速模板" />
                                 <Button
+                                    Grid.Column="1"
                                     Padding="8,2"
                                     Classes="CfstSecondary"
                                     Command="{Binding ReloadTemplatesCmd}"
                                     Content="刷新模板"
-                                    DockPanel.Dock="Right"
                                     FontSize="11.5" />
-                            </DockPanel>
+                            </Grid>
                             <ComboBox
                                 HorizontalAlignment="Stretch"
                                 AutomationProperties.Name="选择优选模板"
@@ -78,11 +79,11 @@
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Spacing="2">
-                                            <TextBlock FontWeight="SemiBold" Text="{Binding DisplayTitle}" />
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding DisplayTitle}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock
                                                 FontSize="11.5"
                                                 Foreground="{DynamicResource CfstTextMutedBrush}"
-                                                Text="{Binding EndpointText}" />
+                                                Text="{Binding EndpointText}" TextTrimming="CharacterEllipsis" />
                                         </StackPanel>
                                     </DataTemplate>
                                 </ComboBox.ItemTemplate>
@@ -95,7 +96,7 @@
                                 TextWrapping="Wrap" />
                         </StackPanel>
 
-                        <StackPanel Grid.Column="2" Spacing="6">
+                        <StackPanel Spacing="6">
                             <TextBlock Classes="CfstSectionTitle" Text="4 MiB 下载测速源" />
                             <ComboBox
                                 HorizontalAlignment="Stretch"
@@ -106,7 +107,7 @@
                                 <ComboBox.ItemTemplate>
                                     <DataTemplate>
                                         <StackPanel Spacing="2">
-                                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" />
+                                            <TextBlock FontWeight="SemiBold" Text="{Binding Title}" TextTrimming="CharacterEllipsis" />
                                             <TextBlock
                                                 FontSize="11.5"
                                                 Foreground="{DynamicResource CfstTextMutedBrush}"
@@ -123,7 +124,7 @@
                                 PlaceholderText="输入 https:// 开头的 4 MiB 测试载荷地址"
                                 Text="{Binding CustomDownloadUriText}" />
                         </StackPanel>
-                    </Grid>
+                    </cfst:AdaptiveColumnsPanel>
 
                     <!-- Action Bar -->
                     <WrapPanel Orientation="Horizontal">
@@ -180,7 +181,7 @@
             <!-- Stage Progress & Time Budget -->
             <Border Classes="CfstCard">
                 <StackPanel Spacing="12">
-                    <DockPanel>
+                    <WrapPanel ItemSpacing="14" LineSpacing="6">
                         <StackPanel
                             DockPanel.Dock="Left"
                             Orientation="Horizontal"
@@ -202,7 +203,7 @@
                             <TextBlock Classes="CfstCaption" Text="{Binding ElapsedText, StringFormat='已耗时 {0}'}" />
                             <TextBlock Classes="CfstCaption" Text="{Binding RemainingBudgetText, StringFormat='剩余预算 {0}'}" />
                         </StackPanel>
-                    </DockPanel>
+                    </WrapPanel>
 
                     <UniformGrid Columns="4" Rows="1">
                         <Border Margin="0,0,6,0" Classes="StepPill" Classes.Reached="{Binding IsStep1Reached}">
@@ -226,16 +227,14 @@
                         Minimum="0"
                         Value="{Binding ProgressPercentage}" />
 
-                    <DockPanel>
+                    <WrapPanel ItemSpacing="12" LineSpacing="4">
                         <TextBlock
                             Classes="CfstCaption"
-                            DockPanel.Dock="Left"
                             Text="{Binding ProgressCounterText}" />
                         <TextBlock
                             Classes="CfstCaption"
-                            DockPanel.Dock="Right"
-                            Text="{Binding ActiveDownloadSourceText, StringFormat='下载源：{0}'}" />
-                    </DockPanel>
+                            Text="{Binding ActiveDownloadSourceText, StringFormat='下载源：{0}'}" TextWrapping="Wrap" />
+                    </WrapPanel>
                 </StackPanel>
             </Border>
 
@@ -261,8 +260,8 @@
             </Border>
 
             <!-- Domain Baseline vs Current Line Reference Cards -->
-            <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
-                <Border Grid.Column="0" Classes="CfstCardCompact">
+            <cfst:AdaptiveColumnsPanel MinimumColumnWidth="270">
+                <Border Classes="CfstCardCompact">
                     <StackPanel Spacing="4">
                         <TextBlock Classes="CfstCaption" Text="参考基准 · 域名基线" />
                         <TextBlock
@@ -274,7 +273,7 @@
                         <TextBlock
                             FontSize="12.5"
                             Foreground="{DynamicResource CfstTextSecondaryBrush}"
-                            Text="{Binding DomainBaselineMetricText}" />
+                            Text="{Binding DomainBaselineMetricText}" TextWrapping="Wrap" />
                         <TextBlock
                             FontSize="11.5"
                             Foreground="{DynamicResource CfstTextMutedBrush}"
@@ -283,7 +282,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Classes="CfstCardCompact">
+                <Border Classes="CfstCardCompact">
                     <StackPanel Spacing="4">
                         <TextBlock Classes="CfstCaption" Text="参考基准 · 当前可比线路" />
                         <TextBlock
@@ -295,7 +294,7 @@
                         <TextBlock
                             FontSize="12.5"
                             Foreground="{DynamicResource CfstTextSecondaryBrush}"
-                            Text="{Binding CurrentLineMetricText}" />
+                            Text="{Binding CurrentLineMetricText}" TextWrapping="Wrap" />
                         <TextBlock
                             FontSize="11.5"
                             Foreground="{DynamicResource CfstTextMutedBrush}"
@@ -303,21 +302,19 @@
                             TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
-            </Grid>
+            </cfst:AdaptiveColumnsPanel>
 
             <!-- Candidate & Reference Lines Table -->
             <Border Padding="12" Classes="CfstCard">
                 <StackPanel Spacing="10">
-                    <DockPanel>
+                    <StackPanel Spacing="4">
                         <TextBlock
                             Classes="CfstSectionTitle"
-                            DockPanel.Dock="Left"
-                            Text="线路实测结果与排名（两轮 4 MiB 交替采样）" />
+                            Text="线路排名" />
                         <TextBlock
                             Classes="CfstCaption"
-                            DockPanel.Dock="Right"
-                            Text="90% 吞吐门槛内优先低平均 TTFB" />
-                    </DockPanel>
+                            Text="选中线路可查看两轮样本和诊断。" TextWrapping="Wrap" />
+                    </StackPanel>
 
                     <DataGrid
                         MinHeight="220"
@@ -326,26 +323,24 @@
                         CanUserResizeColumns="True"
                         GridLinesVisibility="Horizontal"
                         HeadersVisibility="Column"
+                        HorizontalScrollBarVisibility="Auto"
                         IsReadOnly="True"
                         ItemsSource="{Binding Lines}"
                         SelectedItem="{Binding SelectedLine}">
                         <DataGrid.Columns>
                             <DataGridTextColumn
-                                Width="58"
+                                Width="54"
                                 Binding="{Binding RankText}"
                                 Header="排名" />
                             <DataGridTextColumn
-                                Width="116"
+                                Width="104"
                                 Binding="{Binding RoleText}"
                                 Header="角色" />
                             <DataGridTextColumn
-                                Width="140"
+                                Width="*"
+                                MinWidth="138"
                                 Binding="{Binding Address}"
                                 Header="地址" />
-                            <DataGridTextColumn
-                                Width="124"
-                                Binding="{Binding CidrText}"
-                                Header="所属 CIDR" />
                             <DataGridTextColumn
                                 Width="105"
                                 Binding="{Binding ThroughputText}"
@@ -354,19 +349,6 @@
                                 Width="90"
                                 Binding="{Binding AvgTtfbText}"
                                 Header="平均 TTFB" />
-                            <DataGridTextColumn
-                                Width="210"
-                                Binding="{Binding Sample1Text}"
-                                Header="第 1 次样本" />
-                            <DataGridTextColumn
-                                Width="210"
-                                Binding="{Binding Sample2Text}"
-                                Header="第 2 次样本" />
-                            <DataGridTextColumn
-                                Width="*"
-                                MinWidth="150"
-                                Binding="{Binding DiagnosticText}"
-                                Header="状态 / 诊断说明" />
                         </DataGrid.Columns>
                     </DataGrid>
 
@@ -381,7 +363,8 @@
                                 FontSize="12.5"
                                 FontWeight="SemiBold"
                                 Foreground="{DynamicResource CfstTextPrimaryBrush}"
-                                Text="{Binding SelectedLine.Address, StringFormat='选中线路详情：{0}'}" />
+                                Text="{Binding SelectedLine.Address, StringFormat='选中线路：{0}'}" TextWrapping="Wrap" />
+                            <TextBlock Classes="CfstCaption" Text="{Binding SelectedLine.CidrText, StringFormat='网段：{0}'}" TextWrapping="Wrap" />
                             <TextBlock
                                 Classes="CfstCaption"
                                 Text="{Binding SelectedLine.Sample1Text, StringFormat='样本 1：{0}'}"

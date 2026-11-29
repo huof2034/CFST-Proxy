@@ -2,6 +2,7 @@
     x:Class="v2rayN.Desktop.Views.Cfst.SettingsPageView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cfst="clr-namespace:v2rayN.Desktop.Views.Cfst"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -44,15 +45,11 @@
                         <!-- Quick Proxy & Behavior Card -->
                         <Border Classes="CfstCard">
                             <StackPanel Spacing="12">
-                                <DockPanel>
+                                <StackPanel Spacing="8">
                                     <TextBlock
                                         Classes="CfstSectionTitle"
-                                        DockPanel.Dock="Left"
                                         Text="入站端口与常用代理参数" />
-                                    <StackPanel
-                                        DockPanel.Dock="Right"
-                                        Orientation="Horizontal"
-                                        Spacing="8">
+                                    <WrapPanel ItemSpacing="8" LineSpacing="6">
                                         <Button
                                             Classes="CfstSecondary"
                                             Command="{Binding ReloadFormStateCmd}"
@@ -61,11 +58,11 @@
                                             Classes="CfstPrimary"
                                             Command="{Binding SaveQuickSettingsCmd}"
                                             Content="保存常用设置" />
-                                    </StackPanel>
-                                </DockPanel>
+                                    </WrapPanel>
+                                </StackPanel>
 
-                                <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto,Auto,Auto">
-                                    <StackPanel Grid.Row="0" Grid.Column="0" Margin="0,0,0,10" Spacing="4">
+                                <cfst:AdaptiveColumnsPanel MinimumColumnWidth="250">
+                                    <StackPanel Spacing="4">
                                         <TextBlock Classes="CfstCaption" Text="本地 Mixed/SOCKS 端口" />
                                         <NumericUpDown
                                             FormatString="0"
@@ -74,7 +71,7 @@
                                             Value="{Binding LocalPort}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="0" Grid.Column="2" Margin="0,0,0,10" Spacing="4">
+                                    <StackPanel Spacing="4">
                                         <TextBlock Classes="CfstCaption" Text="VLESS 默认代理内核" />
                                         <ComboBox
                                             HorizontalAlignment="Stretch"
@@ -82,7 +79,7 @@
                                             SelectedItem="{Binding VlessDefaultCore}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,0,0,10" Spacing="4">
+                                    <StackPanel Spacing="4">
                                         <TextBlock Classes="CfstCaption" Text="内核日志级别" />
                                         <ComboBox
                                             HorizontalAlignment="Stretch"
@@ -90,21 +87,16 @@
                                             SelectedItem="{Binding SelectedLogLevel}" />
                                     </StackPanel>
 
-                                    <StackPanel Grid.Row="1" Grid.Column="2" Margin="0,0,0,10" Spacing="4">
-                                        <TextBlock Classes="CfstCaption" Text="系统代理与 TUN（快捷同步）" />
-                                        <StackPanel Orientation="Horizontal" Spacing="12">
-                                            <ToggleSwitch
-                                                IsChecked="{Binding StatusBarVm.EnableTun}"
-                                                OffContent="TUN 关闭"
-                                                OnContent="TUN 开启" />
-                                            <TextBlock
-                                                VerticalAlignment="Center"
-                                                Classes="CfstCaption"
-                                                Text="系统代理实测为主；TUN 保留入口" />
-                                        </StackPanel>
+                                    <StackPanel Spacing="4">
+                                        <TextBlock Classes="CfstCaption" Text="TUN 模式" />
+                                        <ToggleSwitch
+                                            IsChecked="{Binding StatusBarVm.EnableTun}"
+                                            OffContent="TUN 关闭"
+                                            OnContent="TUN 开启" />
                                     </StackPanel>
+                                </cfst:AdaptiveColumnsPanel>
 
-                                    <WrapPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="3" Orientation="Horizontal">
+                                    <WrapPanel Orientation="Horizontal">
                                         <CheckBox Margin="0,0,20,6" Content="允许局域网连接" IsChecked="{Binding AllowLanConn}" />
                                         <CheckBox Margin="0,0,20,6" Content="关闭主窗口最小化到托盘" IsChecked="{Binding HideToTrayWhenClose}" />
                                         <CheckBox Margin="0,0,20,6" Content="启动时自动隐藏窗口" IsChecked="{Binding AutoHideStartup}" />
@@ -112,7 +104,6 @@
                                         <CheckBox Margin="0,0,20,6" Content="显示实时速率" IsChecked="{Binding DisplayRealTimeSpeed}" />
                                         <CheckBox Margin="0,0,20,6" Content="启用流量统计" IsChecked="{Binding EnableStatistics}" />
                                     </WrapPanel>
-                                </Grid>
                             </StackPanel>
                         </Border>
 
@@ -224,7 +215,7 @@
             </TabItem>
 
             <!-- Tab 2: Core & Resource Updates (Isolated from Upstream App Self-Update) -->
-            <TabItem Header="内核与资源更新">
+            <TabItem Header="内核更新">
                 <DockPanel Margin="0,12,0,12">
                     <Border
                         Margin="0,0,0,10"
@@ -244,7 +235,7 @@
             </TabItem>
 
             <!-- Tab 3: Backup & Restore + Data Isolation -->
-            <TabItem Header="备份恢复与目录">
+            <TabItem Header="备份恢复">
                 <DockPanel Margin="0,12,0,12">
                     <Border
                         Margin="0,0,0,10"
@@ -267,7 +258,24 @@
                 </DockPanel>
             </TabItem>
 
-            <!-- Tab 4: Runtime Logs -->
+            <TabItem Header="应用更新">
+                <ScrollViewer HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Auto">
+                    <Border Margin="0,12,0,12" Classes="CfstCard">
+                        <StackPanel Spacing="12" DataContext="{Binding AppUpdate}" x:DataType="vms:CfstApplicationUpdateViewModel">
+                            <TextBlock Classes="CfstSectionTitle" Text="CFST Proxy 应用更新" />
+                            <TextBlock Classes="CfstCaption" Text="{Binding InstalledVersion, StringFormat='当前版本：{0}'}" />
+                            <TextBlock Text="{Binding StatusText}" TextWrapping="Wrap" />
+                            <ProgressBar Minimum="0" Maximum="100" Value="{Binding DownloadPercent}" IsVisible="{Binding IsDownloading}" />
+                            <WrapPanel ItemSpacing="8" LineSpacing="6">
+                                <Button Classes="CfstPrimary" Command="{Binding CheckCmd}" Content="检查更新" />
+                                <Button Classes="CfstSecondary" Command="{Binding InstallCmd}" Content="下载并重启更新" IsVisible="{Binding CanInstall}" />
+                            </WrapPanel>
+                        </StackPanel>
+                    </Border>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Runtime Logs -->
             <TabItem Header="运行日志">
                 <Border Margin="0,12,0,12" Padding="4" Classes="CfstCard">
                     <views:MsgView DataContext="{Binding MsgVm}" />

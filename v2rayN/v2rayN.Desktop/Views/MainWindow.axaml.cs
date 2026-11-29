@@ -23,7 +23,7 @@ public partial class MainWindow : WindowBase<MainWindowViewModel>
         _manager = new WindowNotificationManager(TopLevel.GetTopLevel(this))
         {
             MaxItems = 3,
-            Position = NotificationPosition.TopRight
+            Position = NotificationPosition.BottomRight
         };
 
         KeyDown += MainWindow_KeyDown;

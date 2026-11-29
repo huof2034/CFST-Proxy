@@ -943,6 +943,10 @@ public class Utils
     {
         try
         {
+            if (Cfst.CfstDesktopRuntime.IsEnabled)
+            {
+                return Cfst.CfstApplicationUpdater.CurrentVersion.ToString(3);
+            }
             return Assembly.GetExecutingAssembly()?.GetName()?.Version?.ToString(3) ?? "0.0";
         }
         catch (Exception ex)

@@ -116,6 +116,10 @@ public partial class UpdateService(Config config, Func<bool, string, Task> updat
         var msgs = new List<string>();
         foreach (var type in CoreInfoManager.Instance.GetCheckUpdateCoreTypes())
         {
+            if (type == ECoreType.v2rayN && Cfst.CfstDesktopRuntime.IsEnabled)
+            {
+                continue;
+            }
             if (!(_config.CheckUpdateItem.SelectedCoreTypes?.Contains(type.ToString()) ?? true))
             {
                 continue;

@@ -67,25 +67,26 @@
 
             <!-- Unified Search + Actions Bar -->
             <Border Classes="CfstCardCompact">
-                <WrapPanel Orientation="Horizontal">
+                <StackPanel Spacing="8">
+                <Grid ColumnDefinitions="*,Auto,Auto" ColumnSpacing="8">
                     <TextBox
                         x:Name="txtQuickSearch"
-                        Width="230"
-                        Margin="0,0,8,4"
                         AutomationProperties.Name="搜索节点"
                         PlaceholderText="搜索节点名称、地址或协议..."
                         Text="{Binding SearchText}" />
                     <Button
-                        Margin="0,0,8,4"
+                        Grid.Column="1"
                         Classes="CfstSecondary"
                         Command="{Binding SearchNowCmd}"
                         Content="搜索" />
                     <Button
-                        Margin="0,0,12,4"
+                        Grid.Column="2"
                         Classes="CfstSecondary"
                         Command="{Binding ClearSearchCmd}"
                         Content="重置"
                         IsVisible="{Binding SearchText, Converter={x:Static StringConverters.IsNotNullOrEmpty}}" />
+                </Grid>
+                <WrapPanel Orientation="Horizontal">
 
                     <!-- New / Import -->
                     <Button
@@ -166,6 +167,7 @@
                         Command="{Binding ApplySelectedToSessionCmd}"
                         Content="设为当前选中" />
                 </WrapPanel>
+                </StackPanel>
             </Border>
         </StackPanel>
 

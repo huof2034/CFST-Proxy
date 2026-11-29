@@ -14,6 +14,18 @@ internal class Program
     [STAThread]
     public static void Main(string[] args)
     {
+        if (OperatingSystem.IsWindows() && args is [CfstApplicationUpdater.ApplyArgument])
+        {
+            Environment.ExitCode = CfstApplicationUpdater.ApplyAndRestartAsync().GetAwaiter().GetResult();
+            return;
+        }
+        if (OperatingSystem.IsWindows() && args is [CfstApplicationUpdater.CleanupArgument, var staging, var helperId] &&
+            int.TryParse(helperId, out var pid))
+        {
+            CfstApplicationUpdater.CleanupAsync(staging, pid).GetAwaiter().GetResult();
+            return;
+        }
+
         if (OnStartup(args) == false)
         {
             Environment.Exit(0);

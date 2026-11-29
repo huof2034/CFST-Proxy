@@ -17,6 +17,7 @@ public partial class SettingsPageViewModel : MyReactiveObject
     public CheckUpdateViewModel CheckUpdateVm => MainVm.CheckUpdateViewModel;
     public BackupAndRestoreViewModel BackupAndRestoreVm => MainVm.BackupAndRestoreViewModel;
     public MsgViewModel MsgVm => MainVm.MsgViewModel;
+    public CfstApplicationUpdateViewModel AppUpdate { get; } = new();
 
     public ObservableCollection<string> LogLevelOptions { get; } = [.. Global.LogLevels];
     public ObservableCollection<string> CoreTypeOptions { get; } = [.. Global.CoreTypes];

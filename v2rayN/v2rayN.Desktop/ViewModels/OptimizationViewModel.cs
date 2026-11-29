@@ -387,12 +387,13 @@ public partial class OptimizationViewModel : MyReactiveObject
             .Select(l => new CfLineItemViewModel(l))
             .ToList();
 
+        var selectedAddress = SelectedLine?.Address;
         Lines.Clear();
         foreach (var line in orderedLines)
         {
             Lines.Add(line);
         }
-        SelectedLine = Lines.FirstOrDefault();
+        SelectedLine = Lines.FirstOrDefault(line => line.Address == selectedAddress) ?? Lines.FirstOrDefault();
 
         UpdateReferenceCards(snapshot.Lines, snapshot.Stage);
         UpdateRecommendationBanner(snapshot);

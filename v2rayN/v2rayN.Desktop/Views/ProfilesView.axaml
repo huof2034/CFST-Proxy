@@ -64,6 +64,7 @@
                     <TextBox
                         x:Name="txtServerFilter"
                         Width="200"
+                        IsVisible="False"
                         Margin="{StaticResource MarginLr4}"
                         VerticalContentAlignment="Center"
                         PlaceholderText="{x:Static resx:ResUI.MsgServerTitle}"
@@ -109,6 +110,7 @@
                 Classes.InsetContent="True"
                 GridLinesVisibility="All"
                 HeadersVisibility="All"
+                HorizontalScrollBarVisibility="Auto"
                 IsReadOnly="True"
                 ItemsSource="{Binding ProfileItems}">
                 <DataGrid.KeyBindings>
@@ -214,7 +216,7 @@
                         Header="{x:Static resx:ResUI.LvServiceType}"
                         Tag="ConfigType" />
 
-                    <DataGridTemplateColumn SortMemberPath="Remarks" Tag="Remarks">
+                    <DataGridTemplateColumn MinWidth="130" SortMemberPath="Remarks" Tag="Remarks">
                         <DataGridTemplateColumn.Header>
                             <TextBlock Text="{x:Static resx:ResUI.LvRemarks}" />
                         </DataGridTemplateColumn.Header>
@@ -230,17 +232,26 @@
                                     <TextBlock
                                         HorizontalAlignment="Center"
                                         VerticalAlignment="Center"
-                                        Text="{Binding Remarks}" />
+                                        Text="{Binding Remarks}"
+                                        TextTrimming="CharacterEllipsis"
+                                        ToolTip.Tip="{Binding Remarks}" />
                                 </StackPanel>
                             </DataTemplate>
                         </DataGridTemplateColumn.CellTemplate>
                     </DataGridTemplateColumn>
 
-                    <DataGridTextColumn
-                        Width="120"
-                        Binding="{Binding Address}"
+                    <DataGridTemplateColumn
+                        Width="165"
+                        MinWidth="150"
                         Header="{x:Static resx:ResUI.LvAddress}"
-                        Tag="Address" />
+                        SortMemberPath="Address"
+                        Tag="Address">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <TextBlock Margin="8,0" VerticalAlignment="Center" Text="{Binding Address}" TextTrimming="CharacterEllipsis" ToolTip.Tip="{Binding Address}" />
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     <DataGridTextColumn
                         Width="60"
                         Binding="{Binding Port}"

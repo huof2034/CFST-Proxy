@@ -2,6 +2,7 @@
     x:Class="v2rayN.Desktop.Views.Cfst.HomeView"
     xmlns="https://github.com/avaloniaui"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:cfst="clr-namespace:v2rayN.Desktop.Views.Cfst"
     xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
     xmlns:dd="clr-namespace:v2rayN.Desktop.DesignData"
     xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
@@ -58,14 +59,14 @@
                         Command="{Binding ClearConflictPreviewCmd}"
                         Content="重新检测"
                         DockPanel.Dock="Right" />
-                    <StackPanel Orientation="Horizontal" Spacing="10">
+                    <Grid ColumnDefinitions="Auto,*" ColumnSpacing="10">
                         <PathIcon
                             Width="20"
                             Height="20"
                             VerticalAlignment="Center"
                             Data="{StaticResource CfstIconWarning}"
                             Foreground="{DynamicResource CfstDangerBrush}" />
-                        <StackPanel Spacing="2">
+                        <StackPanel Grid.Column="1" Spacing="2">
                             <TextBlock
                                 FontWeight="SemiBold"
                                 Foreground="{DynamicResource CfstDangerBrush}"
@@ -75,7 +76,7 @@
                                 Text="{Binding IssueText}"
                                 TextWrapping="Wrap" />
                         </StackPanel>
-                    </StackPanel>
+                    </Grid>
                 </DockPanel>
             </Border>
 
@@ -97,8 +98,8 @@
                 Classes.Connected="{Binding IsConnected}"
                 Classes.Failed="{Binding IsFailed}">
                 <StackPanel Spacing="16">
-                    <WrapPanel Orientation="Horizontal">
-                        <StackPanel MinWidth="260" Margin="0,0,16,8" Spacing="6">
+                    <cfst:AdaptiveColumnsPanel MinimumColumnWidth="270" Gap="14">
+                        <StackPanel Spacing="6">
                             <StackPanel Orientation="Horizontal" Spacing="10">
                                 <Border
                                     Classes="CfstPill StateBadge"
@@ -124,7 +125,7 @@
                         </StackPanel>
 
                         <StackPanel
-                            HorizontalAlignment="Right"
+                            HorizontalAlignment="Left"
                             VerticalAlignment="Center"
                             Orientation="Horizontal"
                             Spacing="10">
@@ -148,14 +149,13 @@
                                 Command="{Binding OpenOptimizationCmd}"
                                 Content="优选 IP" />
                         </StackPanel>
-                    </WrapPanel>
+                    </cfst:AdaptiveColumnsPanel>
 
                     <Separator Background="{DynamicResource CfstBorderSubtleBrush}" />
 
                     <!-- Selected Node vs Connected Node -->
-                    <Grid ColumnDefinitions="*,16,*" RowDefinitions="Auto">
+                    <cfst:AdaptiveColumnsPanel MinimumColumnWidth="260" Gap="16">
                         <Border
-                            Grid.Column="0"
                             Background="{DynamicResource CfstSurfaceCardAltBrush}"
                             Classes="CfstCardCompact">
                             <StackPanel Spacing="6">
@@ -199,7 +199,6 @@
                         </Border>
 
                         <Border
-                            Grid.Column="2"
                             Background="{DynamicResource CfstSurfaceCardAltBrush}"
                             Classes="CfstCardCompact">
                             <StackPanel Spacing="6">
@@ -242,13 +241,13 @@
                                 </Border>
                             </StackPanel>
                         </Border>
-                    </Grid>
+                    </cfst:AdaptiveColumnsPanel>
                 </StackPanel>
             </Border>
 
             <!-- Traffic Metrics -->
-            <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
-                <Border Grid.Column="0" Classes="CfstCard">
+            <cfst:AdaptiveColumnsPanel MinimumColumnWidth="238">
+                <Border Classes="CfstCard">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <PathIcon
@@ -263,7 +262,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Classes="CfstCard">
+                <Border Classes="CfstCard">
                     <StackPanel Spacing="6">
                         <StackPanel Orientation="Horizontal" Spacing="8">
                             <PathIcon
@@ -277,11 +276,11 @@
                         <TextBlock Classes="CfstCaption" Text="{Binding TotalDownloadText, StringFormat='本次会话累计：{0}'}" />
                     </StackPanel>
                 </Border>
-            </Grid>
+            </cfst:AdaptiveColumnsPanel>
 
             <!-- System Proxy & TUN Mode -->
-            <Grid ColumnDefinitions="*,12,*" RowDefinitions="Auto">
-                <Border Grid.Column="0" Classes="CfstCard">
+            <cfst:AdaptiveColumnsPanel MinimumColumnWidth="282">
+                <Border Classes="CfstCard">
                     <StackPanel Spacing="10">
                         <DockPanel>
                             <StackPanel
@@ -324,7 +323,7 @@
                     </StackPanel>
                 </Border>
 
-                <Border Grid.Column="2" Classes="CfstCard">
+                <Border Classes="CfstCard">
                     <StackPanel Spacing="10">
                         <DockPanel>
                             <StackPanel
@@ -360,7 +359,7 @@
                             Content="前往代理设置" />
                     </StackPanel>
                 </Border>
-            </Grid>
+            </cfst:AdaptiveColumnsPanel>
         </StackPanel>
     </ScrollViewer>
 </UserControl>

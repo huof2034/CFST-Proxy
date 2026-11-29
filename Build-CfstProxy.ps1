@@ -11,6 +11,12 @@ $ErrorActionPreference = 'Stop'
 $env:DOTNET_CLI_TELEMETRY_OPTOUT = '1'
 $env:DOTNET_NOLOGO = '1'
 $root = $PSScriptRoot
+$revisionFile = Join-Path $root 'SOURCE-COMMIT.txt'
+$sourceRevision = if (Test-Path -LiteralPath $revisionFile -PathType Leaf) {
+    (Get-Content -LiteralPath $revisionFile -Raw).Trim()
+} elseif (Test-Path -LiteralPath (Join-Path $root '.git')) {
+    (git -C $root rev-parse HEAD | Select-Object -First 1).Trim()
+}
 $destinationPath = [IO.Path]::GetFullPath($Destination)
 if ([IO.File]::Exists($destinationPath) -or
     ([IO.Directory]::Exists($destinationPath) -and @(Get-ChildItem -LiteralPath $destinationPath -Force).Count -gt 0)) {
@@ -62,6 +68,7 @@ try {
     $publish = @('publish', $project, '-c', 'Release', '-r', 'win-x64', '--self-contained', 'true',
         '-p:EnableWindowsTargeting=true', '-p:PublishSingleFile=true', '-p:IncludeNativeLibrariesForSelfExtract=true',
         '-o', $destinationPath)
+    if ($sourceRevision -match '^[a-f0-9]{40}$') { $publish += "-p:SourceRevisionId=$sourceRevision" }
     & $DotNet @publish
     if ($LASTEXITCODE -ne 0) { throw 'CFST Proxy publish failed.' }
     Move-Item -LiteralPath (Join-Path $destinationPath 'CFSTProxy.exe') -Destination (Join-Path $destinationPath 'CFST Proxy.exe')
@@ -132,7 +139,9 @@ try {
         }
     }
     [ordered]@{
+        version = (Get-Item -LiteralPath (Join-Path $destinationPath 'CFST Proxy.exe')).VersionInfo.ProductVersion
         upstream = '1883178b5f1e222b6c6db2782e7a3d989b7cc18f'
+        sourceCommit = $sourceRevision
         sdk = (& $DotNet --version | Select-Object -First 1)
         architecture = 'win-x64'
         files = @($manifest)
