@@ -14,6 +14,19 @@ internal sealed record CfstDownload(Uri Uri, bool UseRange)
         _ => null
     };
 
+    internal HttpRequestMessage CreateRequest()
+    {
+        var request = new HttpRequestMessage(HttpMethod.Get, Uri);
+        request.Headers.UserAgent.ParseAdd("CFST-Proxy/1.0");
+        request.Headers.AcceptEncoding.ParseAdd("identity");
+        request.Headers.CacheControl = new() { NoCache = true, NoStore = true };
+        if (UseRange)
+        {
+            request.Headers.Range = new(0, CfRanking.SampleBytes - 1);
+        }
+        return request;
+    }
+
     public async Task<CfSample> MeasureAsync(int round, int port, CancellationToken cancellationToken)
     {
         using var requestBudget = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
@@ -28,13 +41,7 @@ internal sealed record CfstDownload(Uri Uri, bool UseRange)
             AutomaticDecompression = DecompressionMethods.None,
             ConnectTimeout = TimeSpan.FromSeconds(5)
         }) { Timeout = Timeout.InfiniteTimeSpan };
-        using var request = new HttpRequestMessage(HttpMethod.Get, Uri);
-        request.Headers.AcceptEncoding.ParseAdd("identity");
-        request.Headers.CacheControl = new() { NoCache = true, NoStore = true };
-        if (UseRange)
-        {
-            request.Headers.Range = new(0, CfRanking.SampleBytes - 1);
-        }
+        using var request = CreateRequest();
 
         var start = Stopwatch.GetTimestamp();
         long received = 0;
@@ -81,7 +88,7 @@ internal sealed record CfstDownload(Uri Uri, bool UseRange)
         }
         catch (Exception error) when (error is HttpRequestException or IOException)
         {
-            return Sample(CfSampleStatus.Failed, "CfstProxyDownloadFailed");
+            return Sample(CfSampleStatus.Failed, received > 0 ? "CfstIncompleteDownload" : "CfstProxyDownloadFailed");
         }
 
         CfSample Sample(CfSampleStatus status, string key) =>

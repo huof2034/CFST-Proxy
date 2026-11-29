@@ -67,6 +67,17 @@ public sealed class CfstRuntimeTests
     }
 
     [Test]
+    public async Task HetznerRequestIdentifiesTheClientAndRequestsExactlyFourMebibytes()
+    {
+        var source = CfstDownload.Resolve(CfDownloadSourceKind.HetznerFsn1, null)!;
+        using var request = source.CreateRequest();
+
+        await request.Headers.UserAgent.ToString().Should().BeEqualTo("CFST-Proxy/1.0");
+        await request.Headers.Range!.ToString().Should().BeEqualTo("bytes=0-4194303");
+        await request.Headers.AcceptEncoding.Single().Value.Should().BeEqualTo("identity");
+    }
+
+    [Test]
     public async Task DownloadFailsWhenItsDedicatedLoopbackPortStopsListening()
     {
         var listener = new TcpListener(IPAddress.Loopback, 0);

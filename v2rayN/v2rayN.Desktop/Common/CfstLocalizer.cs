@@ -240,7 +240,8 @@ public static class CfstLocalizer
                 CfSampleStatus.Canceled => "已取消",
                 _ => "失败"
             };
-            return string.IsNullOrEmpty(reason) ? statusLabel : $"{statusLabel} ({reason})";
+            var summary = string.IsNullOrEmpty(reason) ? statusLabel : $"{statusLabel} ({reason})";
+            return sample.ReceivedBytes > 0 ? $"{summary} · 已收 {FormatBytes(sample.ReceivedBytes)} / 4 MiB" : summary;
         }
 
         var speed = sample.BodyTime is { TotalSeconds: > 0 } body
